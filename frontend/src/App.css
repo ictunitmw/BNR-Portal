@@ -1,0 +1,1404 @@
+
+/* =========================================================
+   BUSINESS REGISTRATION SYSTEM
+   BNR FORM PAGE
+   MANMUNAI WEST DIVISIONAL SECRETARIAT
+   ========================================================= */
+
+
+/* =========================================================
+   1. BNR DESIGN VARIABLES
+   ========================================================= */
+
+:root {
+  --bnr-blue: #1769aa;
+  --bnr-blue-dark: #0d4f83;
+  --bnr-blue-deep: #093b66;
+  --bnr-blue-light: #eaf4fc;
+  --bnr-blue-soft: #f4f8fc;
+
+  --bnr-text: #263238;
+  --bnr-text-secondary: #526173;
+  --bnr-muted: #718096;
+
+  --bnr-white: #ffffff;
+
+  --bnr-border: #d9e1e9;
+  --bnr-border-dark: #b7c3d0;
+
+  --bnr-danger: #c62828;
+  --bnr-success: #15803d;
+
+  --bnr-shadow-sm:
+    0 1px 3px rgba(15, 23, 42, 0.07);
+
+  --bnr-shadow-md:
+    0 4px 14px rgba(15, 23, 42, 0.09);
+
+  --bnr-radius: 7px;
+}
+
+
+/* =========================================================
+   2. GLOBAL BOX SIZING
+   ========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+
+/* =========================================================
+   3. PAGE
+   ========================================================= */
+
+.bnr-page {
+  width: 100%;
+  min-height: 100vh;
+
+  background: #f5f7fa;
+
+  color: var(--bnr-text);
+}
+
+
+/* =========================================================
+   4. HEADER
+   ========================================================= */
+
+.bnr-header {
+  width: 100%;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--bnr-blue-deep),
+      var(--bnr-blue)
+    );
+
+  color: white;
+
+  border-bottom:
+    3px solid #062f52;
+
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+
+.bnr-header-inner {
+  width: min(
+    1180px,
+    calc(100% - 40px)
+  );
+
+  min-height: 96px;
+
+  margin: 0 auto;
+
+  padding: 15px 0;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 16px;
+}
+
+
+/* =========================================================
+   5. OFFICE LOGO
+   ========================================================= */
+
+/*
+   Circular logo container.
+
+   IMPORTANT:
+   overflow: hidden keeps the zoomed image
+   inside the circular shape.
+*/
+
+.bnr-logo {
+  width: 58px;
+  height: 58px;
+
+  min-width: 58px;
+  min-height: 58px;
+
+  flex: 0 0 58px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+
+  background: #ffffff;
+
+  border:
+    2px solid rgba(255, 255, 255, 0.90);
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.18);
+
+  position: relative;
+}
+
+
+/*
+   Office logo image.
+
+   object-fit: contain
+   = keeps the complete logo.
+
+   transform: scale(1.35)
+   = zooms the image to reduce the
+     white space around the actual logo.
+
+   overflow is controlled by .bnr-logo.
+*/
+
+
+.bnr-logo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 50%;
+
+  /* Increase zoom to hide white space around the logo */
+  transform: scale(2.25);
+  transform-origin: center center;
+}
+
+
+
+/* =========================================================
+   6. HEADER TEXT
+   ========================================================= */
+
+.bnr-header-text {
+  flex: 1;
+
+  min-width: 0;
+}
+
+
+.bnr-office-tamil {
+  font-family:
+    var(--font-tamil);
+
+  font-size: 18px;
+
+  font-weight: 700;
+
+  line-height: 1.55;
+
+  white-space: normal;
+}
+
+
+.bnr-office-sinhala {
+  font-family:
+    var(--font-sinhala);
+
+  font-size: 14px;
+
+  font-weight: 400;
+
+  line-height: 1.55;
+
+  opacity: 0.96;
+}
+
+
+.bnr-office-english {
+  font-family:
+    var(--font-main);
+
+  font-size: 16px;
+
+  font-weight: 700;
+
+  line-height: 1.45;
+}
+
+
+.bnr-motto {
+  margin-top: 3px;
+
+  font-family:
+    var(--font-main);
+
+  font-size: 11px;
+
+  font-weight: 500;
+
+  letter-spacing: 0.04em;
+
+  opacity: 0.78;
+}
+
+
+/* =========================================================
+   7. LANGUAGE BUTTONS
+   ========================================================= */
+
+.bnr-language {
+  display: flex;
+
+  align-items: center;
+
+  gap: 4px;
+
+  align-self: flex-start;
+
+  margin-top: 1px;
+}
+
+
+.bnr-language button {
+  min-height: 30px;
+
+  padding:
+    5px 9px;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.18);
+
+  border-radius: 5px;
+
+  background:
+    rgba(255, 255, 255, 0.10);
+
+  color: white;
+
+  font-family:
+    var(--font-main);
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+
+.bnr-language button:hover,
+.bnr-language .language-active {
+  background: white;
+
+  color:
+    var(--bnr-blue-dark);
+
+  border-color: white;
+}
+
+
+/* =========================================================
+   8. MAIN CONTAINER
+   ========================================================= */
+
+.bnr-container {
+  width: min(
+    1080px,
+    calc(100% - 40px)
+  );
+
+  margin:
+    0 auto;
+
+  padding:
+    20px 0 45px;
+}
+
+
+/* =========================================================
+   9. TOP TABS
+   ========================================================= */
+
+.bnr-tabs {
+  width: 100%;
+
+  display: flex;
+
+  align-items: stretch;
+
+  gap: 3px;
+
+  margin-bottom: 22px;
+
+  
+}
+
+
+.bnr-tab {
+  min-width: 150px;
+
+  padding:
+    9px 15px 10px;
+
+  border: 0;
+
+  border-radius:
+    6px 6px 0 0;
+
+  background:
+    transparent;
+
+  color:
+    var(--bnr-text-secondary);
+
+  font-family:
+    var(--font-main);
+
+  font-size: 13px;
+
+  line-height: 1.45;
+
+  cursor: pointer;
+
+  text-align: left;
+
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+
+.bnr-tab strong {
+  display: inline;
+
+  font-weight: 700;
+}
+
+
+.bnr-tab span {
+  display: inline;
+
+  margin-left: 6px;
+
+  font-family:
+    var(--font-tamil);
+
+  font-size: 12px;
+}
+
+
+.bnr-tab:hover {
+  background:
+    var(--bnr-blue-light);
+
+  color:
+    var(--bnr-blue-dark);
+}
+
+
+.bnr-tab.active {
+  background:
+    var(--bnr-blue);
+
+  color:
+    white;
+
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   10. PAGE TITLE
+   ========================================================= */
+
+.bnr-title-section {
+  width: 100%;
+
+  text-align: center;
+
+  margin-bottom: 22px;
+
+  padding:
+    0 15px;
+}
+
+
+.bnr-title-section h1 {
+  margin:
+    0 0 5px;
+
+  color:
+    var(--bnr-blue-deep);
+
+  font-family:
+    var(--font-tamil);
+
+  font-size: 20px;
+
+  font-weight: 700;
+
+  line-height: 1.65;
+}
+
+
+.bnr-title-section h2 {
+  margin: 0;
+
+  color:
+    #364152;
+
+  font-family:
+    var(--font-main);
+
+  font-size: 17px;
+
+  font-weight: 700;
+
+  line-height: 1.5;
+}
+
+
+/* =========================================================
+   11. FORM CARD
+   ========================================================= */
+
+.bnr-form {
+  width: 100%;
+
+  background:
+    var(--bnr-white);
+
+  border:
+    1px solid var(--bnr-border);
+
+  border-radius:
+    8px;
+
+  padding:
+    28px 32px;
+
+  box-shadow:
+    var(--bnr-shadow-sm);
+}
+
+
+/* =========================================================
+   12. FORM FIELD
+   ========================================================= */
+
+.bnr-field {
+  margin-bottom: 19px;
+}
+
+
+.bnr-field label {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color:
+    #303b49;
+
+  font-family:
+    var(--font-main);
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  line-height: 1.75;
+}
+
+
+.field-number {
+  display: inline-block;
+
+  min-width: 24px;
+
+  margin-right: 5px;
+
+  color:
+    var(--bnr-blue);
+
+  font-family:
+    var(--font-main);
+
+  font-weight: 800;
+}
+
+
+.label-tamil {
+  margin-right: 7px;
+
+  font-family:
+    var(--font-tamil);
+
+  font-weight: 600;
+}
+
+
+.label-english {
+  color:
+    #4d5968;
+
+  font-family:
+    var(--font-main);
+
+  font-weight: 600;
+}
+
+
+.required {
+  margin-left: 4px;
+
+  color:
+    var(--bnr-danger);
+
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   13. INPUTS
+   ========================================================= */
+
+.bnr-field input,
+.bnr-field textarea,
+.bnr-field select {
+  display: block;
+
+  width: 100%;
+
+  min-height: 42px;
+
+  padding:
+    9px 12px;
+
+  border:
+    1px solid var(--bnr-border-dark);
+
+  border-radius:
+    5px;
+
+  background:
+    #ffffff;
+
+  color:
+    #202b38;
+
+  outline: none;
+
+  font-family:
+    var(--font-main);
+
+  font-size: 14px;
+
+  line-height: 1.55;
+
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease;
+}
+
+
+.bnr-field input:hover,
+.bnr-field textarea:hover,
+.bnr-field select:hover {
+  border-color:
+    #8fa2b6;
+}
+
+
+.bnr-field input:focus,
+.bnr-field textarea:focus,
+.bnr-field select:focus {
+  border-color:
+    var(--bnr-blue);
+
+  box-shadow:
+    0 0 0 3px
+    rgba(23, 105, 170, 0.11);
+
+  background:
+    #ffffff;
+}
+
+
+.bnr-field input::placeholder,
+.bnr-field textarea::placeholder {
+  color:
+    #8a96a5;
+
+  opacity: 1;
+}
+
+
+.bnr-field textarea {
+  min-height: 90px;
+
+  resize: vertical;
+}
+
+
+/* =========================================================
+   14. DATE
+   ========================================================= */
+
+.bnr-field input[type="date"] {
+  max-width: 280px;
+}
+
+
+/* =========================================================
+   15. SELECT
+   ========================================================= */
+
+.bnr-field select {
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   16. OFFICE PROCESSING
+   ========================================================= */
+
+.office-processing {
+  margin-top: 30px;
+
+  padding-top: 23px;
+
+  border-top:
+    1px solid var(--bnr-border);
+}
+
+
+.section-heading {
+  display: flex;
+
+  align-items: baseline;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  margin-bottom: 17px;
+}
+
+
+.section-heading h3 {
+  margin: 0;
+
+  color:
+    var(--bnr-blue-deep);
+
+  font-family:
+    var(--font-main);
+
+  font-size: 16px;
+
+  font-weight: 700;
+}
+
+
+.section-heading span {
+  color:
+    var(--bnr-muted);
+
+  font-family:
+    var(--font-main);
+
+  font-size: 12px;
+}
+
+
+.office-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  column-gap: 24px;
+
+  row-gap: 0;
+}
+
+
+.office-grid .bnr-field {
+  margin-bottom: 18px;
+}
+
+
+/* =========================================================
+   17. DOCUMENTS
+   ========================================================= */
+
+.documents-section {
+  margin-top: 10px;
+
+  padding-top: 23px;
+
+  border-top:
+    1px solid var(--bnr-border);
+}
+
+
+.documents-section > p {
+  margin:
+    3px 0 13px;
+
+  color:
+    var(--bnr-muted);
+
+  font-family:
+    var(--font-main);
+
+  font-size: 13px;
+}
+
+
+/* =========================================================
+   18. UPLOAD AREA
+   ========================================================= */
+
+.upload-area {
+  min-height: 125px;
+
+  padding: 20px;
+
+  border:
+    1.5px dashed #9aa9bb;
+
+  border-radius:
+    7px;
+
+  background:
+    #fafbfd;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  flex-direction: column;
+
+  text-align: center;
+
+  cursor: pointer;
+
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+
+.upload-area:hover,
+.upload-area.drag-active {
+  background:
+    var(--bnr-blue-soft);
+
+  border-color:
+    var(--bnr-blue);
+
+  box-shadow:
+    0 0 0 3px
+    rgba(23, 105, 170, 0.07);
+}
+
+
+.upload-icon {
+  width: 34px;
+
+  height: 34px;
+
+  margin-bottom: 6px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background:
+    var(--bnr-blue-light);
+
+  color:
+    var(--bnr-blue);
+
+  font-size: 22px;
+
+  font-weight: 700;
+}
+
+
+.upload-area strong {
+  color:
+    var(--bnr-blue-dark);
+
+  font-family:
+    var(--font-main);
+
+  font-size: 13px;
+
+  font-weight: 700;
+}
+
+
+.upload-area span {
+  margin-top: 4px;
+
+  color:
+    #7a8695;
+
+  font-family:
+    var(--font-main);
+
+  font-size: 12px;
+}
+
+
+/* =========================================================
+   19. SELECTED FILES
+   ========================================================= */
+
+.selected-files {
+  margin-top: 11px;
+}
+
+
+.selected-file {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 12px;
+
+  padding:
+    8px 10px;
+
+  margin-bottom: 6px;
+
+  border:
+    1px solid #dce2e9;
+
+  border-radius:
+    5px;
+
+  background:
+    #f8fafc;
+
+  font-family:
+    var(--font-main);
+
+  font-size: 12px;
+}
+
+
+.selected-file-name {
+  min-width: 0;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 7px;
+}
+
+
+.selected-file-name > span:last-child {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+
+.file-icon {
+  flex: 0 0 auto;
+}
+
+
+.selected-file button {
+  flex: 0 0 auto;
+
+  border: 0;
+
+  background: transparent;
+
+  color:
+    var(--bnr-danger);
+
+  font-family:
+    var(--font-main);
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+
+.selected-file button:hover {
+  text-decoration: underline;
+}
+
+
+/* =========================================================
+   20. SUBMIT AREA
+   ========================================================= */
+
+.bnr-submit-area {
+  margin-top: 27px;
+
+  padding-top: 19px;
+
+  border-top:
+    1px solid var(--bnr-border);
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: flex-end;
+
+  gap: 9px;
+}
+
+
+.bnr-submit-area button {
+  min-width: 125px;
+
+  min-height: 40px;
+
+  padding:
+    7px 16px;
+
+  border-radius:
+    5px;
+
+  font-family:
+    var(--font-main);
+
+  font-size: 13px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.12s ease,
+    box-shadow 0.18s ease;
+}
+
+
+.bnr-submit-area button:active {
+  transform:
+    translateY(1px);
+}
+
+
+.bnr-submit-area button:disabled {
+  opacity: 0.60;
+
+  cursor:
+    not-allowed;
+
+  transform:
+    none;
+}
+
+
+/* =========================================================
+   21. SAVE BUTTON
+   ========================================================= */
+
+.save-button {
+  background:
+    #f1f4f8;
+
+  color:
+    #344054;
+
+  border:
+    1px solid #aeb9c7;
+}
+
+
+.save-button:hover:not(:disabled) {
+  background:
+    #e6ebf1;
+
+  border-color:
+    #93a1b1;
+}
+
+
+/* =========================================================
+   22. SUBMIT BUTTON
+   ========================================================= */
+
+.submit-button {
+  background:
+    var(--bnr-blue);
+
+  color:
+    white;
+
+  border:
+    1px solid var(--bnr-blue);
+
+  box-shadow:
+    0 1px 2px
+    rgba(23, 105, 170, 0.18);
+}
+
+
+.submit-button:hover:not(:disabled) {
+  background:
+    var(--bnr-blue-dark);
+
+  border-color:
+    var(--bnr-blue-dark);
+
+  box-shadow:
+    var(--bnr-shadow-md);
+}
+
+
+/* =========================================================
+   23. FOOTER
+   ========================================================= */
+
+.bnr-footer {
+  margin-top: 21px;
+
+  padding:
+    18px 0;
+
+  border-top:
+    1px solid var(--bnr-border);
+
+  text-align: center;
+
+  color:
+    #687588;
+
+  font-family:
+    var(--font-main);
+
+  font-size: 12px;
+
+  line-height: 1.7;
+}
+
+
+.bnr-footer strong {
+  display: block;
+
+  color:
+    #465365;
+
+  font-weight: 700;
+}
+
+
+.bnr-footer span {
+  display: block;
+
+  margin-top: 2px;
+}
+
+
+/* =========================================================
+   24. TABLET
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+  .bnr-header-inner {
+    width:
+      calc(100% - 30px);
+  }
+
+
+  .bnr-container {
+    width:
+      calc(100% - 30px);
+  }
+
+
+  .bnr-form {
+    padding:
+      24px;
+  }
+
+
+  .office-grid {
+    grid-template-columns:
+      1fr;
+  }
+}
+
+
+/* =========================================================
+   25. MOBILE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+  .bnr-header-inner {
+    width:
+      calc(100% - 22px);
+
+    min-height:
+      auto;
+
+    flex-wrap:
+      wrap;
+
+    gap:
+      10px;
+  }
+
+
+  /* Mobile circular logo */
+
+  .bnr-logo {
+    width: 48px;
+
+    height: 48px;
+
+    min-width: 48px;
+
+    min-height: 48px;
+
+    flex-basis: 48px;
+  }
+
+
+  .bnr-office-tamil {
+    font-size: 15px;
+  }
+
+
+  .bnr-office-sinhala {
+    font-size: 12px;
+  }
+
+
+  .bnr-office-english {
+    font-size: 14px;
+  }
+
+
+  .bnr-motto {
+    font-size: 9px;
+  }
+
+
+  .bnr-language {
+    width: 100%;
+
+    justify-content:
+      flex-end;
+
+    margin-top: 2px;
+  }
+
+
+  .bnr-container {
+    width:
+      calc(100% - 20px);
+
+    padding-top:
+      14px;
+  }
+
+
+  .bnr-tabs {
+    overflow-x:
+      auto;
+
+    scrollbar-width:
+      thin;
+  }
+
+
+  .bnr-tab {
+    flex:
+      0 0 auto;
+
+    white-space:
+      nowrap;
+  }
+
+
+  .bnr-title-section {
+    padding:
+      0 5px;
+  }
+
+
+  .bnr-title-section h1 {
+    font-size: 17px;
+
+    line-height:
+      1.7;
+  }
+
+
+  .bnr-title-section h2 {
+    font-size: 14px;
+  }
+
+
+  .bnr-form {
+    padding:
+      19px 17px;
+  }
+
+
+  .bnr-field {
+    margin-bottom:
+      17px;
+  }
+
+
+  .bnr-field label {
+    font-size:
+      12.5px;
+  }
+
+
+  .bnr-field input,
+  .bnr-field textarea,
+  .bnr-field select {
+    font-size:
+      14px;
+  }
+
+
+  .section-heading {
+    display:
+      block;
+  }
+
+
+  .section-heading span {
+    display:
+      block;
+
+    margin-top:
+      3px;
+  }
+
+
+  .bnr-submit-area {
+    flex-direction:
+      column;
+
+    align-items:
+      stretch;
+  }
+
+
+  .bnr-submit-area button {
+    width:
+      100%;
+  }
+}
+
+
+/* =========================================================
+   26. SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 480px) {
+
+  .bnr-header-inner {
+    width:
+      calc(100% - 16px);
+  }
+
+
+  .bnr-container {
+    width:
+      calc(100% - 14px);
+
+    padding-bottom:
+      30px;
+  }
+
+
+  .bnr-form {
+    padding:
+      16px 13px;
+  }
+
+
+  .bnr-title-section h1 {
+    font-size:
+      16px;
+  }
+
+
+  .bnr-title-section h2 {
+    font-size:
+      13px;
+  }
+
+
+  .label-tamil,
+  .label-english {
+    display:
+      inline;
+  }
+
+
+  .upload-area {
+    min-height:
+      115px;
+  }
+
+
+  .selected-file {
+    align-items:
+      flex-start;
+  }
+
+
+  /* Small mobile circular logo */
+
+  .bnr-logo {
+    width: 44px;
+
+    height: 44px;
+
+    min-width: 44px;
+
+    min-height: 44px;
+
+    flex-basis: 44px;
+  }
+}

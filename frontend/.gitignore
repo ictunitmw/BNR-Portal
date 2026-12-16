@@ -1,0 +1,162 @@
+
+# =====================================
+# BNR PORTAL - GITIGNORE
+# =====================================
+
+# =====================================
+# 1. DEPENDENCIES
+# =====================================
+node_modules/
+**/node_modules/
+
+# =====================================
+# 2. BUILD OUTPUT
+# =====================================
+dist/
+**/dist/
+dist-ssr/
+build/
+**/build/
+coverage/
+
+# =====================================
+# 3. ENVIRONMENT FILES AND SECRETS
+# =====================================
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Allow safe example files
+!.env.example
+!.env.template
+!**/.env.example
+!**/.env.template
+
+# =====================================
+# 4. LOG FILES
+# =====================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# =====================================
+# 5. LOCAL CONFIGURATION
+# =====================================
+*.local
+
+# =====================================
+# 6. EDITORS AND IDE FILES
+# =====================================
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# =====================================
+# 7. DATABASE BACKUPS
+# NEVER UPLOAD CITIZEN OR BUSINESS DATA
+# =====================================
+*.sql
+*.dump
+*.backup
+*.bak
+*.db
+*.sqlite
+*.sqlite3
+
+database-backups/
+db-backups/
+backups/
+backup/
+
+# =====================================
+# 8. PRIVATE KEYS AND CERTIFICATES
+# =====================================
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+
+# =====================================
+# 9. TEMPORARY FILES
+# =====================================
+tmp/
+temp/
+*.tmp
+*.temp
+
+# =====================================
+# 10. OPERATING SYSTEM FILES
+# =====================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =====================================
+# 11. OPTIONAL GENERATED FILES
+# =====================================
+*.tsbuildinfo
+```
+
+## Next steps
+
+After saving `.gitignore`, execute these commands in your VS Code terminal.
+
+**Step 1 – Remove backend's separate Git metadata** (if you haven't already):
+
+```powershell
+Remove-Item -Recurse -Force backend\.git
+```
+
+**Step 2 – Check whether sensitive files are ignored:**
+
+```powershell
+git check-ignore -v backend/.env
+```
+
+Expected: Git should display the `.gitignore` rule matching `backend/.env`.
+
+**Step 3 – Add your project files:**
+
+```powershell
+git add .
+```
+
+**Step 4 – Check status:**
+
+```powershell
+git status
+```
+
+**Step 5 – Commit:**
+
+```powershell
+git commit -m "Initial BNR Portal upload"
+```
+
+**Step 6 – Upload:**
+
+```powershell
+git push -u origin main
+```
+
+<badge color="success">Important security reminder</badge>
+
+Your BNR Portal contains business registration information. Before uploading, ensure that:
+- No `.env` files are uploaded.
+- No database backups containing actual records are uploaded.
+- No Supabase service-role keys or database passwords are exposed.
+- No real citizen or business registration data is included in sample files.
+
+**One more important point:** `.gitignore` does not automatically remove files that were already committed or staged. If any sensitive files were previously staged, we must unstage them before uploading.

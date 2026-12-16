@@ -1,0 +1,2079 @@
+
+/* =========================================================
+   BUSINESS NAME REGISTRATION SYSTEM
+   SHARED BNR / PARTNERSHIP FORM CSS
+   Manmunai West Divisional Secretariat
+
+   English + Tamil + Sinhala
+   Green + Gold Government Theme
+   ========================================================= */
+
+
+/* =========================================================
+   1. LOCAL FONTS
+   ========================================================= */
+
+@font-face {
+  font-family: "Noto Sans Local";
+  src: url("/fonts/NotoSans-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Local";
+  src: url("/fonts/NotoSans-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Tamil Local";
+  src: url("/fonts/NotoSansTamil-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Tamil Local";
+  src: url("/fonts/NotoSansTamil-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Sinhala Local";
+  src: url("/fonts/NotoSansSinhala-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Sinhala Local";
+  src: url("/fonts/NotoSansSinhala-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+/* =========================================================
+   2. GLOBAL
+   ========================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #f7f8f3;
+  color: #173b2a;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bnr-page {
+  min-height: 100vh;
+
+  display: flex;
+
+  flex-direction: column;
+
+  background: #f7f8f3;
+
+  color: #173b2a;
+
+  font-family:
+    "Noto Sans Local",
+    "Noto Sans Tamil Local",
+    "Noto Sans Sinhala Local",
+    "Noto Sans Tamil",
+    "Noto Sans Sinhala",
+    "Segoe UI",
+    Arial,
+    sans-serif;
+
+  -webkit-font-smoothing: antialiased;
+
+  text-rendering: optimizeLegibility;
+}
+
+
+/* =========================================================
+   3. GOVERNMENT HEADER
+   ========================================================= */
+
+.bnr-header {
+  width: 100%;
+
+  background:
+    linear-gradient(
+      135deg,
+      #075b3a 0%,
+      #087447 55%,
+      #06452e 100%
+    );
+
+  border-bottom: 3px solid #c9a227;
+
+  padding: 18px 25px;
+}
+
+.bnr-header-inner {
+  width: 100%;
+  max-width: 1200px;
+
+  margin: 0 auto;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 22px;
+}
+
+
+/* =========================================================
+   4. GOVERNMENT LOGO
+   ========================================================= */
+
+.bnr-government-logo {
+  width: 82px;
+  height: 82px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  background: #ffffff;
+
+  border: 2px solid #c9a227;
+
+  border-radius: 50%;
+
+  overflow: hidden;
+
+  flex-shrink: 0;
+
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.bnr-government-logo img {
+  width: 72px;
+  height: 72px;
+
+  object-fit: contain;
+
+  object-position: center;
+
+  display: block;
+}
+
+
+/* =========================================================
+   5. OFFICE LOGO
+   ========================================================= */
+
+.bnr-office-logo {
+  width: 82px;
+  height: 82px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  background: #ffffff;
+
+  border: 2px solid #c9a227;
+
+  border-radius: 50%;
+
+  overflow: hidden;
+
+  flex-shrink: 0;
+
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.bnr-office-logo img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+
+  object-position: center;
+
+  border-radius: 50%;
+
+  display: block;
+
+  /*
+    The office logo contains white space.
+    Scale it so the actual logo fills the
+    circular container.
+  */
+  transform: scale(2.1);
+}
+
+
+/* =========================================================
+   6. HEADER TEXT
+   ========================================================= */
+
+.bnr-header-text {
+  flex: 1;
+
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: center;
+}
+
+.header-tamil {
+  color: #ffffff;
+
+  font-family:
+    "Noto Sans Tamil Local",
+    "Noto Sans Tamil",
+    sans-serif;
+
+  font-size: 19px;
+
+  font-weight: 700;
+
+  line-height: 1.45;
+
+  margin: 0;
+}
+
+.header-sinhala {
+  color: #d4af37;
+
+  font-family:
+    "Noto Sans Sinhala Local",
+    "Noto Sans Sinhala",
+    sans-serif;
+
+  font-size: 16px;
+
+  font-weight: 700;
+
+  margin-top: 2px;
+
+  line-height: 1.45;
+}
+
+.header-english {
+  color: #ffffff;
+
+  font-family:
+    "Noto Sans Local",
+    "Segoe UI",
+    Arial,
+    sans-serif;
+
+  font-size: 18px;
+
+  font-weight: 700;
+
+  margin-top: 2px;
+
+  line-height: 1.4;
+}
+
+.header-motto {
+  color: #d4af37;
+
+  font-family:
+    "Noto Sans Local",
+    "Segoe UI",
+    Arial,
+    sans-serif;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  margin-top: 5px;
+
+  letter-spacing: 0.2px;
+
+  line-height: 1.35;
+}
+
+
+/* =========================================================
+   7. MAIN CONTAINER
+   ========================================================= */
+
+.bnr-container {
+  flex: 1;
+
+  width: 100%;
+
+  max-width: 1200px;
+
+  margin: 0 auto;
+
+  padding:
+    20px
+    20px
+    40px;
+}
+
+
+/* =========================================================
+   8. FORM TABS
+   ========================================================= */
+
+.bnr-tabs {
+  display: flex;
+
+  justify-content: center;
+
+  align-items: stretch;
+
+  gap: 12px;
+
+  margin-bottom: 18px;
+}
+
+.bnr-tab {
+  min-width: 260px;
+
+  padding:
+    11px
+    22px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  text-align: center;
+
+  gap: 3px;
+
+  background: #ffffff;
+
+  color: #075b3a;
+
+  border: 1px solid #d8d8d8;
+
+  border-radius: 8px;
+
+  box-shadow:
+    0 2px 6px
+    rgba(0, 0, 0, 0.08);
+
+  cursor: pointer;
+
+  transition:
+    all 0.2s ease;
+}
+
+.bnr-tab span {
+  font-size: 15px;
+
+  font-weight: 700;
+}
+
+.bnr-tab small {
+  font-family:
+    "Noto Sans Tamil Local",
+    "Noto Sans Tamil",
+    sans-serif;
+
+  font-size: 13px;
+
+  font-weight: 600;
+}
+
+.bnr-tab:hover {
+  transform: translateY(-1px);
+
+  border-color: #087447;
+}
+
+.bnr-tab.active {
+  background: #087447;
+
+  color: #ffffff;
+
+  border-color: #087447;
+
+  box-shadow:
+    0 2px 6px
+    rgba(0, 0, 0, 0.12);
+}
+
+.bnr-tab:focus-visible {
+  outline: none;
+
+  box-shadow:
+    0 0 0 3px
+    rgba(8, 116, 71, 0.15);
+}
+
+
+/* =========================================================
+   9. MAIN FORM CARD
+   ========================================================= */
+
+.bnr-form-wrapper {
+  width: 100%;
+
+  background: #ffffff;
+
+  border: 1px solid #e0e0e0;
+
+  border-top:
+    4px solid #c9a227;
+
+  border-radius: 10px;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 2px 10px
+    rgba(0, 0, 0, 0.04);
+}
+
+
+/* =========================================================
+   10. FORM TITLE
+   ========================================================= */
+
+.form-title {
+  background: #ffffff;
+
+  padding:
+    18px
+    30px
+    12px;
+
+  text-align: center;
+}
+
+.form-title h1 {
+  color: #000000;
+
+  margin:
+    0
+    0
+    5px
+    0;
+
+  font-size: 23px;
+
+  font-weight: 700;
+
+  line-height: 1.45;
+}
+
+.form-title h2 {
+  color: #000000;
+
+  margin: 0;
+
+  padding-bottom: 10px;
+
+  border-bottom:
+    2px solid #000000;
+
+  font-size: 16px;
+
+  font-weight: 700;
+
+  line-height: 1.35;
+}
+
+
+/* =========================================================
+   11. COMMON BNR FIELD
+   ========================================================= */
+
+.bnr-field {
+  display: grid;
+
+  grid-template-columns:
+    minmax(400px, 1fr)
+    minmax(350px, 1fr);
+
+  gap: 25px;
+
+  align-items: center;
+
+  padding:
+    12px
+    30px;
+
+  min-height: 82px;
+
+  border-bottom:
+    1px solid #b8b8b8;
+
+  width: 100%;
+}
+
+
+/* =========================================================
+   12. QUESTION LABEL
+   ========================================================= */
+
+.question-label {
+  display: grid;
+
+  grid-template-columns:
+    34px
+    1fr;
+
+  column-gap: 7px;
+
+  align-items: start;
+
+  min-width: 0;
+}
+
+.field-number {
+  color: #173b2a;
+
+  font-size: 16px;
+
+  font-weight: 700;
+
+  line-height: 1.45;
+
+  text-align: left;
+
+  padding-top: 1px;
+}
+
+.question-text {
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  justify-content: center;
+}
+
+
+/* =========================================================
+   13. ENGLISH LABEL
+   IMPORTANT:
+   English appears FIRST and in CAPITAL LETTERS.
+   ========================================================= */
+
+.label-english {
+  color: #686868;
+
+  font-family:
+    "Noto Sans Local",
+    "Segoe UI",
+    Arial,
+    sans-serif;
+
+  font-size: 12.5px;
+
+  font-weight: 600;
+
+  line-height: 1.4;
+
+  margin: 0;
+
+  padding: 0;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.05px;
+
+  display: block;
+
+  width: 100%;
+}
+
+
+/* =========================================================
+   14. TAMIL LABEL
+   IMPORTANT:
+   Tamil appears DIRECTLY UNDER English.
+   ========================================================= */
+
+.label-tamil {
+  color: #202020;
+
+  font-family:
+    "Noto Sans Tamil Local",
+    "Noto Sans Tamil",
+    sans-serif;
+
+  font-size: 15px;
+
+  font-weight: 500;
+
+  line-height: 1.55;
+
+  margin:
+    3px
+    0
+    0
+    0;
+
+  padding: 0;
+
+  display: block;
+
+  width: 100%;
+}
+
+
+/* =========================================================
+   15. INPUT AREA
+   ========================================================= */
+
+.bnr-input-area {
+  width: 100%;
+
+  min-width: 0;
+}
+
+
+/* =========================================================
+   16. BNR INPUTS
+   ========================================================= */
+
+.bnr-field input,
+.bnr-field textarea,
+.office-field input,
+.office-field select {
+  width: 100%;
+
+  height: 44px;
+
+  padding:
+    0
+    12px;
+
+  background: #f7f5ef;
+
+  border:
+    1px solid #d7d4cb;
+
+  border-radius: 6px;
+
+  color: #222222;
+
+  font-size: 14px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.bnr-field textarea {
+  min-height: 80px;
+
+  padding:
+    10px
+    12px;
+
+  resize: vertical;
+}
+
+.bnr-field input::placeholder,
+.bnr-field textarea::placeholder,
+.office-field input::placeholder {
+  color: #888888;
+}
+
+.bnr-field input:focus,
+.bnr-field textarea:focus,
+.office-field input:focus,
+.office-field select:focus {
+  background: #ffffff;
+
+  border-color: #087447;
+
+  box-shadow:
+    0 0 0 3px
+    rgba(8, 116, 71, 0.10);
+}
+
+
+/* =========================================================
+   17. PARTNERS HEADING
+   ========================================================= */
+
+.partners-heading {
+  padding:
+    18px
+    30px
+    12px;
+
+  background: #f7f8f3;
+
+  border-bottom:
+    1px solid #d8d8d8;
+
+  text-align: left;
+}
+
+.partners-heading h3 {
+  margin:
+    0
+    0
+    3px
+    0;
+
+  color: #075b3a;
+
+  font-size: 18px;
+
+  font-weight: 700;
+}
+
+.partners-heading p {
+  margin:
+    0
+    0
+    3px
+    0;
+
+  color: #222222;
+
+  font-size: 14px;
+
+  font-weight: 700;
+}
+
+.partners-heading span {
+  color: #666666;
+
+  font-size: 13px;
+}
+
+
+/* =========================================================
+   18. PARTNER CARD
+   ========================================================= */
+
+.partner-card {
+  background: #ffffff;
+
+  border-bottom:
+    2px solid #c9a227;
+}
+
+
+/*
+   Partner fields use the SAME .bnr-field class
+   as Individual BNR fields.
+*/
+
+.partner-header {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  padding:
+    10px
+    30px;
+
+  background: #f7f8f3;
+
+  border-bottom:
+    1px solid #d8d8d8;
+}
+
+.partner-title {
+  display: flex;
+
+  align-items: center;
+
+  gap: 5px;
+
+  flex-wrap: wrap;
+}
+
+.partner-title strong {
+  color: #075b3a;
+
+  font-size: 16px;
+
+  font-weight: 700;
+}
+
+.partner-title span {
+  color: #686868;
+
+  font-size: 14px;
+
+  font-weight: 600;
+}
+
+
+/* =========================================================
+   19. REMOVE P
+   ARTNER
+   ========================================================= */
+
+.remove-partner-button {
+  border:
+    1px solid #b3261e;
+
+  background: #ffffff;
+
+  color: #b3261e;
+
+  border-radius: 6px;
+
+  padding:
+    6px
+    12px;
+
+  cursor: pointer;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  white-space: nowrap;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.remove-partner-button:hover {
+  background: #fff3f2;
+}
+
+
+/* =========================================================
+   20. ADD PARTNER
+   ========================================================= */
+
+.add-partner-area {
+  display: flex;
+
+  justify-content: center;
+
+  padding:
+    18px
+    30px;
+
+  background: #ffffff;
+}
+
+.add-partner-button {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 7px;
+
+  background: #ffffff;
+
+  color: #075b3a;
+
+  border:
+    2px solid #087447;
+
+  border-radius: 7px;
+
+  padding:
+    10px
+    25px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  font-size: 14px;
+
+  transition:
+    all 0.2s ease;
+}
+
+.add-partner-button:hover {
+  background: #f2f8f4;
+
+  transform: translateY(-1px);
+}
+
+.plus-icon {
+  font-size: 20px;
+
+  line-height: 1;
+}
+
+.add-partner-tamil {
+  font-family:
+    "Noto Sans Tamil Local",
+    "Noto Sans Tamil",
+    sans-serif;
+
+  font-size: 13px;
+
+  font-weight: 600;
+}
+
+
+/* =========================================================
+   21. OFFICE PROCESSING
+   ========================================================= */
+
+.office-processing {
+  margin:
+    20px
+    30px;
+
+  padding: 16px;
+
+  background: #ffffff;
+
+  border:
+    1px solid #e0e0e0;
+
+  border-radius: 10px;
+}
+
+.office-processing-title {
+  color: #000000;
+
+  margin-bottom: 12px;
+
+  font-size: 14px;
+
+  font-weight: 700;
+}
+
+.office-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 15px;
+}
+
+.office-field {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+}
+
+.office-field label {
+  color: #222222;
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  letter-spacing: 0.2px;
+}
+
+.office-field select {
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   22. DOCUMENTS
+   ========================================================= */
+
+.documents-section {
+  margin:
+    10px
+    30px;
+
+  padding: 16px;
+
+  background: #ffffff;
+
+  border:
+    1px solid #e0e0e0;
+
+  border-radius: 10px;
+}
+
+.documents-title {
+  color: #555555;
+
+  margin-bottom: 12px;
+
+  font-size: 13px;
+
+  line-height: 1.5;
+}
+
+.upload-area {
+  border:
+    2px dashed #c9a227;
+
+  background: #f8faf6;
+
+  padding: 25px;
+
+  border-radius: 8px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  cursor: pointer;
+
+  gap: 6px;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.upload-area:hover {
+  background: #f1f7f2;
+
+  border-color: #087447;
+}
+
+.upload-area:focus {
+  outline: none;
+
+  box-shadow:
+    0 0 0 3px
+    rgba(8, 116, 71, 0.12);
+}
+
+.upload-icon {
+  color: #087447;
+
+  font-size: 28px;
+
+  font-weight: 700;
+}
+
+.upload-area strong {
+  color: #075b3a;
+
+  font-size: 14px;
+}
+
+.upload-area span {
+  color: #666666;
+
+  font-size: 13px;
+}
+
+
+/* =========================================================
+   23. SELECTED FILES
+   ========================================================= */
+
+.selected-files {
+  margin-top: 15px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 8px;
+}
+
+.selected-file {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  gap: 12px;
+
+  padding:
+    10px
+    12px;
+
+  background: #f5f5f5;
+
+  border:
+    1px solid #e2e2e2;
+
+  border-radius: 6px;
+
+  font-size: 13px;
+}
+
+.selected-file span {
+  overflow-wrap: anywhere;
+}
+
+.selected-file button {
+  border: none;
+
+  background: transparent;
+
+  color: #b3261e;
+
+  cursor: pointer;
+
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+.selected-file button:hover {
+  text-decoration: underline;
+}
+
+
+/* =========================================================
+   24. ACTION BUTTONS
+   ========================================================= */
+
+.bnr-submit-area {
+  display: flex;
+
+  justify-content: flex-end;
+
+  gap: 12px;
+
+  padding:
+    18px
+    30px;
+
+  background: #f7f8f3;
+
+  border-top:
+    1px solid #e0e0e0;
+}
+
+.draft-button,
+.submit-button {
+  min-height: 44px;
+
+  border-radius: 7px;
+
+  padding:
+    11px
+    22px;
+
+  font-size: 14px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    all 0.2s ease;
+}
+
+.draft-button {
+  background: #ffffff;
+
+  color: #075b3a;
+
+  border:
+    2px solid #c9a227;
+}
+
+.draft-button:hover {
+  background: #fffdf5;
+
+  transform: translateY(-1px);
+}
+
+.submit-button {
+  background: #087447;
+
+  color: #ffffff;
+
+  border:
+    2px solid #c9a227;
+
+  padding-left: 25px;
+
+  padding-right: 25px;
+}
+
+.submit-button:hover {
+  background: #075b3a;
+
+  transform: translateY(-1px);
+}
+
+.draft-button:disabled,
+.submit-button:disabled {
+  cursor: not-allowed;
+
+  opacity: 0.65;
+
+  transform: none;
+}
+
+
+/* =========================================================
+   25. FOOTER
+   ========================================================= */
+/* =========================================================
+   19. FOOTER
+   ========================================================= */
+
+.bnr-footer {
+  width: 100%;
+
+  margin-top: 25px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #075b3a 0%,
+      #064d32 100%
+    );
+
+  border-top:
+    3px solid #c9a227;
+
+  color: #ffffff;
+
+  overflow: hidden;
+}
+
+
+/* =========================================================
+   FOOTER MAIN AREA
+   ========================================================= */
+
+.bnr-footer-main {
+  width: 100%;
+
+  max-width: 1100px;
+
+  margin: 0 auto;
+
+  padding:
+    30px
+    35px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: flex-start;
+
+  gap: 24px;
+}
+
+
+/* =========================================================
+   FOOTER LOGOS
+   ========================================================= */
+
+.bnr-footer-logos {
+  display: flex;
+
+  align-items: center;
+
+  gap: 14px;
+
+  flex-shrink: 0;
+}
+
+
+/* Individual logo container */
+
+.bnr-footer-logo {
+  width: 60px;
+
+  height: 60px;
+
+  background: #ffffff;
+
+  border-radius: 10px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  overflow: hidden;
+
+  flex-shrink: 0;
+}
+
+
+/* Government logo */
+
+.government-footer-logo img {
+  width: 52px;
+
+  height: 52px;
+
+  object-fit: contain;
+
+  object-position: center;
+
+  display: block;
+}
+
+
+/* Office logo */
+
+.office-footer-logo img {
+  width: 100%;
+
+  height: 100%;
+
+  object-fit: contain;
+
+  object-position: center;
+
+  display: block;
+
+  /*
+    Your office logo contains white space.
+    This scale makes the actual logo appear larger.
+  */
+  transform: scale(1.65);
+}
+
+
+/* =========================================================
+   FOOTER OFFICE INFORMATION
+   ========================================================= */
+
+.bnr-footer-office-info {
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: center;
+
+  min-width: 0;
+}
+
+
+.bnr-footer-office-name {
+  color: #ffffff;
+
+  font-family:
+    Georgia,
+    "Times New Roman",
+    serif;
+
+  font-size: 19px;
+
+  font-weight: 700;
+
+  line-height: 1.4;
+
+  letter-spacing: 0.1px;
+}
+
+
+/* =========================================================
+   FOOTER BOTTOM AREA
+   ========================================================= */
+
+.bnr-footer-bottom {
+  width: 100%;
+
+  padding:
+    14px
+    20px
+    15px;
+
+  background:
+    rgba(0, 0, 0, 0.08);
+
+  border-top:
+    1px solid
+    rgba(255, 255, 255, 0.06);
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  text-align: center;
+
+  gap: 5px;
+}
+
+
+/* =========================================================
+   DEVELOPED BY
+   ========================================================= */
+
+.bnr-footer-developed {
+  color: #d4af37;
+
+  font-family:
+    "Noto Sans Local",
+    "Segoe UI",
+    Arial,
+    sans-serif;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  line-height: 1.5;
+}
+
+
+.bnr-footer-developed strong {
+  color: #d4af37;
+
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   COPYRIGHT
+   ========================================================= */
+
+.bnr-footer-copyright {
+  color: #ffffff;
+
+  font-family:
+    "Noto Sans Local",
+    "Segoe UI",
+    Arial,
+    sans-serif;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  line-height: 1.5;
+}
+
+
+/* =========================================================
+   FOOTER HOVER EFFECT
+   ========================================================= */
+
+.bnr-footer-logo {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.bnr-footer-logo:hover {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 3px 8px
+    rgba(0, 0, 0, 0.20);
+}
+
+
+/* =========================================================
+   FOOTER — TABLET
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+  .bnr-footer-main {
+    padding:
+      25px
+      25px;
+
+    gap: 18px;
+  }
+
+  .bnr-footer-logo {
+    width: 58px;
+
+    height: 58px;
+  }
+
+  .government-footer-logo img {
+    width: 50px;
+
+    height: 50px;
+  }
+
+  .office-footer-logo img {
+    transform: scale(1.55);
+  }
+
+  .bnr-footer-office-name {
+    font-size: 17px;
+  }
+}
+
+
+/* =========================================================
+   FOOTER — MOBILE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+  .bnr-footer-main {
+    padding:
+      22px
+      16px;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    text-align: center;
+
+    gap: 12px;
+  }
+
+  .bnr-footer-logos {
+    justify-content: center;
+  }
+
+  .bnr-footer-logo {
+    width: 58px;
+
+    height: 58px;
+
+    border-radius: 9px;
+  }
+
+  .government-footer-logo img {
+    width: 50px;
+
+    height: 50px;
+  }
+
+  .office-footer-logo img {
+    transform: scale(1.55);
+  }
+
+  .bnr-footer-office-name {
+    font-size: 16px;
+
+    line-height: 1.45;
+  }
+
+  .bnr-footer-bottom {
+    padding:
+      13px
+      12px;
+
+    gap: 4px;
+  }
+
+  .bnr-footer-developed {
+    font-size: 12px;
+  }
+
+  .bnr-footer-copyright {
+    font-size: 11px;
+
+    line-height: 1.5;
+  }
+}
+
+
+/* =========================================================
+   FOOTER — VERY SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 400px) {
+
+  .bnr-footer-main {
+    padding:
+      20px
+      12px;
+  }
+
+  .bnr-footer-logo {
+    width: 52px;
+
+    height: 52px;
+  }
+
+  .government-footer-logo img {
+    width: 45px;
+
+    height: 45px;
+  }
+
+  .office-footer-logo img {
+    transform: scale(1.4);
+  }
+
+  .bnr-footer-office-name {
+    font-size: 14px;
+  }
+
+  .bnr-footer-developed {
+    font-size: 11px;
+  }
+
+  .bnr-footer-copyright {
+    font-size: 10px;
+  }
+}
+
+
+/* =========================================================
+   26. TABLET — MAX 900px
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+  .bnr-field {
+    grid-template-columns:
+      minmax(280px, 1fr)
+      minmax(280px, 1fr);
+
+    gap: 18px;
+
+    padding:
+      10px
+      20px;
+  }
+
+  .bnr-header-inner {
+    gap: 15px;
+  }
+
+  .header-tamil {
+    font-size: 17px;
+  }
+
+  .header-sinhala {
+    font-size: 14px;
+  }
+
+  .header-english {
+    font-size: 16px;
+  }
+
+  .office-processing {
+    margin:
+      18px
+      20px;
+  }
+
+  .documents-section {
+    margin:
+      10px
+      20px;
+  }
+
+  .bnr-submit-area {
+    padding:
+      16px
+      20px;
+  }
+
+  .label-english {
+    font-size: 12px;
+  }
+
+  .label-tamil {
+    font-size: 14.5px;
+  }
+}
+
+
+/* =========================================================
+   27. MOBILE — MAX 700px
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+  .bnr-header {
+    padding:
+      14px
+      12px;
+  }
+
+  .bnr-header-inner {
+    flex-direction: column;
+
+    text-align: center;
+
+    gap: 10px;
+  }
+
+  .bnr-header-text {
+    width: 100%;
+  }
+
+  .bnr-government-logo,
+  .bnr-office-logo {
+    width: 70px;
+
+    height: 70px;
+  }
+
+  .bnr-government-logo img {
+    width: 61px;
+
+    height: 61px;
+  }
+
+  .bnr-office-logo img {
+    transform: scale(1.9);
+  }
+
+  .header-tamil {
+    font-size: 16px;
+  }
+
+  .header-sinhala {
+    font-size: 13px;
+  }
+
+  .header-english {
+    font-size: 15px;
+  }
+
+  .header-motto {
+    font-size: 11px;
+  }
+
+  .bnr-container {
+    padding:
+      12px
+      10px
+      25px;
+  }
+
+  .bnr-tabs {
+    flex-direction: column;
+
+    gap: 8px;
+  }
+
+  .bnr-tab {
+    width: 100%;
+
+    min-width: 0;
+  }
+
+  .form-title {
+    padding:
+      15px
+      16px
+      10px;
+  }
+
+  .form-title h1 {
+    font-size: 19px;
+  }
+
+  .form-title h2 {
+    font-size: 13px;
+
+    padding-bottom: 8px;
+  }
+
+
+  /* ---------------------------------------------
+     MOBILE FIELD LAYOUT
+     --------------------------------------------- */
+
+  .bnr-field {
+    grid-template-columns: 1fr;
+
+    gap: 9px;
+
+    padding:
+      12px
+      16px;
+
+    min-height: auto;
+
+    align-items: start;
+  }
+
+  .question-label {
+    grid-template-columns:
+      30px
+      1fr;
+
+    column-gap: 6px;
+  }
+
+  .field-number {
+    font-size: 15px;
+  }
+
+  .label-english {
+    font-size: 12px;
+
+    line-height: 1.4;
+  }
+
+  .label-tamil {
+    font-size: 14px;
+
+    line-height: 1.55;
+
+    margin-top: 3px;
+  }
+
+  .bnr-field input,
+  .bnr-field textarea,
+  .office-field input,
+  .office-field select {
+    height: 42px;
+
+    font-size: 14px;
+  }
+
+  .bnr-field textarea {
+    min-height: 80px;
+  }
+
+
+  /* ---------------------------------------------
+     PARTNERS
+     --------------------------------------------- */
+
+  .partners-heading {
+    padding:
+      15px
+      16px
+      10px;
+  }
+
+  .partners-heading h3 {
+    font-size: 16px;
+  }
+
+  .partners-heading p {
+    font-size: 13px;
+  }
+
+  .partners-heading span {
+    font-size: 12px;
+  }
+
+  .partner-header {
+    padding:
+      10px
+      16px;
+
+    align-items: flex-start;
+  }
+
+  .partner-title {
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    gap: 1px;
+  }
+
+  .remove-partner-button {
+    font-size: 12px;
+
+    padding:
+      6px
+      9px;
+  }
+
+  .add-partner-area {
+    padding:
+      16px;
+  }
+
+  .add-partner-button {
+    width: 100%;
+
+    padding:
+      10px
+      16px;
+  }
+
+
+  /* ---------------------------------------------
+     OFFICE
+     --------------------------------------------- */
+
+  .office-processing {
+    margin:
+      16px;
+
+    padding: 14px;
+  }
+
+  .office-grid {
+    grid-template-columns: 1fr;
+  }
+
+
+  /* ---------------------------------------------
+     DOCUMENTS
+     --------------------------------------------- */
+
+  .documents-section {
+    margin:
+      10px
+      16px;
+
+    padding: 14px;
+  }
+
+  .upload-area {
+    padding:
+      20px
+      12px;
+  }
+
+
+  /* ---------------------------------------------
+     BUTTONS
+     --------------------------------------------- */
+
+  .bnr-submit-area {
+    flex-direction: column;
+
+    padding:
+      16px;
+  }
+
+  .bnr-submit-area button {
+    width: 100%;
+  }
+
+  .selected-file {
+    flex-direction: column;
+
+    align-items: flex-start;
+  }
+
+  .selected-file button {
+    align-self: flex-end;
+  }
+}
+
+
+/* =========================================================
+   28. VERY SMALL MOBILE — MAX 400px
+   ========================================================= */
+
+@media (max-width: 400px) {
+
+  .form-title h1 {
+    font-size: 17px;
+  }
+
+  .form-title h2 {
+    font-size: 11.5px;
+  }
+
+  .label-tamil {
+    font-size: 13px;
+
+    line-height: 1.55;
+  }
+
+  .label-english {
+    font-size: 11px;
+
+    line-height: 1.4;
+  }
+
+  .bnr-field input,
+  .bnr-field textarea,
+  .office-field input,
+  .office-field select {
+    font-size: 13px;
+  }
+
+  .header-tamil {
+    font-size: 14px;
+  }
+
+  .header-sinhala {
+    font-size: 11px;
+  }
+
+  .header-english {
+    font-size: 13px;
+  }
+
+  .header-motto {
+    font-size: 9px;
+  }
+
+  .bnr-government-logo,
+  .bnr-office-logo {
+    width: 64px;
+
+    height: 64px;
+  }
+
+  .bnr-government-logo img {
+    width: 55px;
+
+    height: 55px;
+  }
+
+  .bnr-office-logo img {
+    transform: scale(1.75);
+  }
+}
