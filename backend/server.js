@@ -21,7 +21,7 @@ const PORT =
 
 app.use(
     cors({
-        origin: true,
+        origin: "https://brdsmw.netlify.app",
         credentials: true
     })
 );
