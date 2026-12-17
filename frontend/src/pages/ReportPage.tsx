@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "../lib/supabase";
 import type { TDocumentDefinitions, Content } from "pdfmake/interfaces";
 import pdfFonts from "../vfs_fonts_tamil";
 
@@ -20,7 +21,7 @@ const TAMIL_FONTS = {
 // API
 // ============================================================
 
-const API_URL = "http://localhost:5000/api/registrations";
+
 
 // ============================================================
 // REGISTRATION INTERFACE
@@ -269,27 +270,54 @@ export default function ReportsPage() {
   // FETCH
   // ==========================================================
 
+  
+  // ==========================================================
+  // FETCH REGISTRATIONS FROM SUPABASE
+  // ==========================================================
+
   useEffect(() => {
     const load = async () => {
       try {
         setLoading(true);
         setError("");
-        const response = await fetch(API_URL);
-        if (!response.ok) throw new Error("Failed to fetch registrations");
-        const data = await response.json();
-        if (Array.isArray(data)) setRegistrations(data);
-        else if (Array.isArray(data.registrations))
-          setRegistrations(data.registrations);
-        else setRegistrations([]);
+
+        const { data, error: functionError } =
+          await supabase.functions.invoke("registrations", {
+            method: "GET",
+          });
+
+        if (functionError) {
+          console.error("Supabase Function Error:", functionError);
+          throw functionError;
+        }
+
+        if (!Array.isArray(data)) {
+          console.error("Unexpected response:", data);
+          throw new Error("Invalid registration data received");
+        }
+
+        setRegistrations(data);
+
+        console.log(
+          "Production report records loaded:",
+          data.length
+        );
+
       } catch (err) {
-        console.error(err);
-        setError("Unable to load registration data. Please check the server.");
+        console.error("Report loading error:", err);
+
+        setError(
+          "Unable to load registration data from Supabase."
+        );
+
       } finally {
         setLoading(false);
       }
     };
+
     load();
   }, []);
+
 
   // ==========================================================
   // DERIVED

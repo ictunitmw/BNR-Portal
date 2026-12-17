@@ -1,10 +1,16 @@
-import React from "react";
+
+import React, { useEffect, useState } from "react";
+
 import {
   BrowserRouter,
   Routes,
   Route,
   Navigate,
 } from "react-router-dom";
+
+import type { Session } from "@supabase/supabase-js";
+
+import { supabase } from "./lib/supabase";
 
 // ============================================================
 // PAGES
@@ -16,33 +22,45 @@ import RegistrationForm from "./pages/RegistrationForm";
 import RegistrationReview from "./pages/RegistrationReview";
 import Registrations from "./pages/Registrations";
 import Drafts from "./pages/Drafts";
-import Reports from "./pages/Reports";
 import ReportPage from "./pages/ReportPage";
-
 
 // ============================================================
 // PROTECTED ROUTE
 // ============================================================
-//
-// This component checks whether the user is logged in.
-//
-// If:
-//     localStorage.getItem("isLoggedIn") === "true"
-//         → allow access
-//
-// Otherwise:
-//         → redirect to Login
-//
-// ============================================================
 
 interface ProtectedRouteProps {
   children: React.ReactElement;
+  session: Session | null;
+  loading: boolean;
 }
 
-const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
-  const isLoggedIn = localStorage.getItem("isLoggedIn");
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
+  children,
+  session,
+  loading,
+}) => {
+  // Wait until Supabase checks the current session.
+  if (loading) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          backgroundColor: "#f8fafc",
+          color: "#075B3A",
+          fontSize: "16px",
+          fontWeight: 600,
+        }}
+      >
+        Checking authentication...
+      </div>
+    );
+  }
 
-  if (isLoggedIn !== "true") {
+  // Redirect unauthenticated users to Login.
+  if (!session) {
     return <Navigate to="/" replace />;
   }
 
@@ -54,186 +72,195 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
 // ============================================================
 
 function App() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // ==========================================================
+  // CHECK SUPABASE AUTHENTICATION SESSION
+  // ==========================================================
+
+  useEffect(() => {
+    let mounted = true;
+
+    const initializeAuth = async () => {
+      try {
+        const {
+          data: { session: currentSession },
+          error,
+        } = await supabase.auth.getSession();
+
+        if (error) {
+          throw error;
+        }
+
+        if (mounted) {
+          setSession(currentSession);
+          setLoading(false);
+        }
+      } catch (error) {
+        console.error("Authentication check failed:", error);
+
+        if (mounted) {
+          setSession(null);
+          setLoading(false);
+        }
+      }
+    };
+
+    initializeAuth();
+
+    // Listen for login, logout and session changes.
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(
+      (_event, currentSession) => {
+        if (mounted) {
+          setSession(currentSession);
+          setLoading(false);
+        }
+      }
+    );
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  // ==========================================================
+  // APPLICATION ROUTES
+  // ==========================================================
+
   return (
     <BrowserRouter>
       <Routes>
 
-        {/* ====================================================
+        {/* ==================================================
             LOGIN
-            ==================================================== */}
+            URL: /
+            ================================================== */}
 
         <Route
           path="/"
-          element={<Login />}
+          element={
+            loading ? (
+              <div>Checking authentication...</div>
+            ) : session ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <Login />
+            )
+          }
         />
 
-
-        {/* ====================================================
+        {/* ==================================================
             DASHBOARD
-            ==================================================== */}
+            URL: /dashboard
+            ================================================== */}
 
         <Route
           path="/dashboard"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute session={session} loading={loading}>
               <Dashboard />
             </ProtectedRoute>
           }
         />
 
-
-        {/* ====================================================
+        {/* ==================================================
             ALL REGISTRATIONS
-            ====================================================
-            
-            Displays all registration records stored in the
-            PostgreSQL database.
-            
-            URL:
-            /registrations
-            ==================================================== */}
+            URL: /registrations
+            ================================================== */}
 
         <Route
           path="/registrations"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute session={session} loading={loading}>
               <Registrations />
             </ProtectedRoute>
           }
         />
 
-
-        {/* ====================================================
+        {/* ==================================================
             CREATE NEW REGISTRATION
-            ====================================================
-            
-            URL:
-            /registration/new
-            ==================================================== */}
+            URL: /registration/new
+            ================================================== */}
 
         <Route
           path="/registration/new"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute session={session} loading={loading}>
               <RegistrationForm />
             </ProtectedRoute>
           }
         />
-        <Route path="/reports" element={<ReportPage />} />
 
-
-        {/* ====================================================
-            EDIT EXISTING REGISTRATION / DRAFT
-            ====================================================
-            
-            URL example:
-            /registration/edit/25
-            
-            The :id represents the PostgreSQL registration ID.
-            
-            RegistrationForm should load the existing record
-            and allow the user to edit it.
-            ==================================================== */}
+        {/* ==================================================
+            EDIT EXISTING REGISTRATION
+            URL: /registration/edit/:id
+            ================================================== */}
 
         <Route
           path="/registration/edit/:id"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute session={session} loading={loading}>
               <RegistrationForm />
             </ProtectedRoute>
           }
         />
 
-
-        {/* ====================================================
+        {/* ==================================================
             REGISTRATION REVIEW
-            ====================================================
-            
-            URL example:
-            /registration/review/25
-            
-            Workflow:
-            
-            Registration Form
-                    ↓
-              Submit Request
-                    ↓
-              Save as Draft
-                    ↓
-              Review Page
-                    ↓
-             ┌──────┴──────┐
-             ↓             ↓
-           Edit          Confirm
-             ↓             ↓
-        Registration    Submit
-           Form        Registration
-             ↓
-          Review
-                    ==================================================== */}
+            URL: /registration/review/:id
+            ================================================== */}
 
         <Route
           path="/registration/review/:id"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute session={session} loading={loading}>
               <RegistrationReview />
             </ProtectedRoute>
           }
         />
 
-
-        {/* ====================================================
+        {/* ==================================================
             DRAFT REGISTRATIONS
-            ====================================================
-            
-            URL:
-            /drafts
-            
-            Displays registrations which are still drafts.
-            ==================================================== */}
+            URL: /drafts
+            ================================================== */}
 
         <Route
           path="/drafts"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute session={session} loading={loading}>
               <Drafts />
             </ProtectedRoute>
           }
         />
 
-
-        {/* ====================================================
+        {/* ==================================================
             REPORTS
-            ====================================================
-            
-            URL:
-            /reports
-            ==================================================== */}
+            URL: /reports
+            ================================================== */}
+
+        
+
+        {/* ==================================================
+            REPORT PAGE
+            URL: /report-page
+            ================================================== */}
 
         <Route
           path="/reports"
           element={
-            <ProtectedRoute>
-              <Reports />
+            <ProtectedRoute session={session} loading={loading}>
+              <ReportPage />
             </ProtectedRoute>
           }
         />
 
-
-        {/* ====================================================
+        {/* ==================================================
             UNKNOWN / INVALID URL
-            ====================================================
-            
-            Any unknown URL will return to Login.
-            
-            Example:
-            
-            /abc
-            /test
-            /something
-                    ↓
-                    /
-            ==================================================== */}
+            ================================================== */}
 
         <Route
           path="*"

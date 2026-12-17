@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-
+import { supabase } from "../lib/supabase";
 // ============================================================
 // REGISTRATION DATA INTERFACE
 // ============================================================
@@ -251,38 +251,55 @@ const Dashboard: React.FC = () => {
     // FETCH REGISTRATIONS
     // ========================================================
 
+    
+    // ========================================================
+    // FETCH REGISTRATIONS FROM SUPABASE
+    // ========================================================
+
     const fetchRegistrations = async () => {
         try {
             setLoading(true);
             setError("");
 
-            const response = await fetch(
-                "http://localhost:5000/api/registrations"
+            const { data, error: functionError } =
+                await supabase.functions.invoke("registrations", {
+                    method: "GET",
+                });
+
+            if (functionError) {
+                console.error("Supabase Function Error:", functionError);
+                throw functionError;
+            }
+
+            if (!Array.isArray(data)) {
+                console.error("Unexpected response:", data);
+                throw new Error("Invalid registration data received");
+            }
+
+            setRegistrations(data);
+
+            console.log(
+                "Production registrations loaded:",
+                data.length
             );
 
-            if (!response.ok) {
-                throw new Error("Failed to fetch registrations");
-            }
-
-            const data = await response.json();
-
-            if (Array.isArray(data)) {
-                setRegistrations(data);
-            } else if (Array.isArray(data.registrations)) {
-                setRegistrations(data.registrations);
-            } else {
-                setRegistrations([]);
-            }
         } catch (err) {
             console.error("Error fetching registrations:", err);
 
             setError(
-                "Unable to load registration data. Please check the server."
+                "Unable to load registration data. Please try again."
             );
         } finally {
             setLoading(false);
         }
     };
+
+
+
+            
+
+            
+  
 
     // ========================================================
     // LOAD DATA

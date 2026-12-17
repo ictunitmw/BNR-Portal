@@ -1,40 +1,63 @@
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "../lib/supabase";
 
 const Login: React.FC = () => {
-    const [username, setUsername] = useState("");
+    const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
 
-    const handleLogin = (e: React.FormEvent) => {
+    const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
 
         setError("");
 
-        // Check empty fields
-        if (!username.trim() || !password.trim()) {
-            setError("Please enter username and password.");
+        if (!email.trim() || !password.trim()) {
+            setError("Please enter your email and password.");
             return;
         }
 
-        /*
-         * FRONTEND LOGIN
-         * ----------------------------------------
-         * At the moment this accepts any non-empty
-         * username and password.
-         *
-         * Later you can connect this to your
-         * PostgreSQL backend for real authentication.
-         */
+        setLoading(true);
 
-        // Save login status
-        localStorage.setItem("isLoggedIn", "true");
-        localStorage.setItem("username", username);
+        try {
+            const { data, error: loginError } =
+                await supabase.auth.signInWithPassword({
+                    email: email.trim(),
+                    password,
+                });
 
-        // Go to Dashboard
-        navigate("/dashboard");
+            if (loginError) {
+                throw loginError;
+            }
+
+            if (!data.session) {
+                throw new Error("Login session could not be created.");
+                const { data: functionData, error: functionError } =
+    await supabase.functions.invoke("registrations", {
+        method: "GET",
+    });
+
+console.log("BNR Function Response:", functionData);
+console.log("BNR Function Error:", functionError);
+            }
+
+            // Keep the email available for the existing Dashboard display.
+            localStorage.setItem("username", email.trim());
+
+            // Supabase automatically saves the authentication session.
+            navigate("/dashboard", { replace: true });
+        } catch (err) {
+            console.error("Login error:", err);
+            setError(
+                "Login failed. Please check your email and password."
+            );
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -62,7 +85,6 @@ const Login: React.FC = () => {
                     borderTop: "5px solid #C9A227",
                 }}
             >
-                {/* Logo / Header */}
                 <div
                     style={{
                         textAlign: "center",
@@ -82,7 +104,7 @@ const Login: React.FC = () => {
 
                     <p
                         style={{
-                            margin: "0",
+                            margin: 0,
                             color: "#555",
                             fontSize: "15px",
                         }}
@@ -103,12 +125,10 @@ const Login: React.FC = () => {
                     </p>
                 </div>
 
-                {/* Login Form */}
                 <form onSubmit={handleLogin}>
-                    {/* Username */}
                     <div style={{ marginBottom: "18px" }}>
                         <label
-                            htmlFor="username"
+                            htmlFor="email"
                             style={{
                                 display: "block",
                                 marginBottom: "7px",
@@ -117,16 +137,17 @@ const Login: React.FC = () => {
                                 fontSize: "14px",
                             }}
                         >
-                            Username
+                            Email Address
                         </label>
 
                         <input
-                            id="username"
-                            type="text"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            placeholder="Enter username"
+                            id="email"
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="Enter your staff email"
                             autoComplete="username"
+                            required
                             style={{
                                 width: "100%",
                                 padding: "12px 14px",
@@ -139,7 +160,6 @@ const Login: React.FC = () => {
                         />
                     </div>
 
-                    {/* Password */}
                     <div style={{ marginBottom: "20px" }}>
                         <label
                             htmlFor="password"
@@ -161,6 +181,7 @@ const Login: React.FC = () => {
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="Enter password"
                             autoComplete="current-password"
+                            required
                             style={{
                                 width: "100%",
                                 padding: "12px 14px",
@@ -173,9 +194,9 @@ const Login: React.FC = () => {
                         />
                     </div>
 
-                    {/* Error */}
                     {error && (
                         <div
+                            role="alert"
                             style={{
                                 marginBottom: "18px",
                                 padding: "10px 12px",
@@ -190,26 +211,25 @@ const Login: React.FC = () => {
                         </div>
                     )}
 
-                    {/* Login Button */}
                     <button
                         type="submit"
+                        disabled={loading}
                         style={{
                             width: "100%",
                             padding: "13px",
                             border: "none",
                             borderRadius: "6px",
-                            backgroundColor: "#075B3A",
+                            backgroundColor: loading ? "#6b8f7e" : "#075B3A",
                             color: "#ffffff",
                             fontSize: "16px",
                             fontWeight: 600,
-                            cursor: "pointer",
+                            cursor: loading ? "not-allowed" : "pointer",
                         }}
                     >
-                        Login
+                        {loading ? "Signing in..." : "Login"}
                     </button>
                 </form>
 
-                {/* Footer */}
                 <div
                     style={{
                         marginTop: "25px",
