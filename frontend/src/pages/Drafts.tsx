@@ -1,7 +1,8 @@
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "../lib/supabase";
 
-const API_URL = "http://localhost:5000/api/registrations";
 
 interface Draft {
   id: number;
@@ -16,6 +17,7 @@ interface Draft {
 
 async function parseJsonSafe(response: Response) {
   const text = await response.text();
+
   try {
     return JSON.parse(text);
   } catch {
@@ -37,26 +39,36 @@ function Drafts() {
   // =========================================================
 
   async function loadDrafts() {
-    try {
-      setLoading(true);
-      setError(null);
+  try {
+    setLoading(true);
+    setError(null);
 
-      const response = await fetch(`${API_URL}/drafts`);
-      const result = await parseJsonSafe(response);
+    const { data, error: functionError } =
+      await supabase.functions.invoke("registrations", {
+        method: "POST",
+        body: {
+          action: "get_drafts",
+        },
+      });
 
-      if (!response.ok) {
-        throw new Error(result.message || "Failed to load drafts.");
-      }
-
-      setDrafts(Array.isArray(result) ? result : []);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load drafts."
-      );
-    } finally {
-      setLoading(false);
+    if (functionError) {
+      throw new Error(functionError.message);
     }
+
+    if (data?.error) {
+      throw new Error(data.error);
+    }
+
+    setDrafts(Array.isArray(data) ? data : []);
+
+  } catch (err) {
+    setError(
+      err instanceof Error ? err.message : "Failed to load drafts."
+    );
+  } finally {
+    setLoading(false);
   }
+}
 
   useEffect(() => {
     loadDrafts();
@@ -67,25 +79,38 @@ function Drafts() {
   // =========================================================
 
   async function deleteDraft(id: number) {
-    if (!window.confirm("Delete this draft? This cannot be undone.")) return;
-
-    try {
-      const response = await fetch(`${API_URL}/${id}`, {
-        method: "DELETE",
-      });
-      const result = await parseJsonSafe(response);
-
-      if (!response.ok) {
-        throw new Error(result.message || "Failed to delete draft.");
-      }
-
-      setDrafts((prev) => prev.filter((d) => d.id !== id));
-    } catch (err) {
-      alert(
-        err instanceof Error ? err.message : "Failed to delete draft."
-      );
-    }
+  if (!window.confirm("Delete this draft? This cannot be undone.")) {
+    return;
   }
+
+  try {
+    const { data, error: functionError } =
+      await supabase.functions.invoke("registrations", {
+        method: "POST",
+        body: {
+          action: "delete_draft",
+          id: id,
+        },
+      });
+
+    if (functionError) {
+      throw new Error(functionError.message);
+    }
+
+    if (data?.error) {
+      throw new Error(data.error);
+    }
+
+    setDrafts((prev) => prev.filter((draft) => draft.id !== id));
+
+    alert("Draft deleted successfully.");
+
+  } catch (err) {
+    alert(
+      err instanceof Error ? err.message : "Failed to delete draft."
+    );
+  }
+}
 
   // =========================================================
   // FORMAT DATE
@@ -93,8 +118,11 @@ function Drafts() {
 
   function formatDate(value: string | null | undefined) {
     if (!value) return "—";
+
     const d = new Date(value);
+
     if (isNaN(d.getTime())) return "—";
+
     return d.toLocaleString();
   }
 
@@ -103,19 +131,31 @@ function Drafts() {
   // =========================================================
 
   return (
-    <div style={{ padding: "30px", fontFamily: "system-ui, Arial, sans-serif" }}>
-      <h1 style={{ color: "#075B3A", marginBottom: "8px" }}>
+    <div
+      style={{
+        padding: "30px",
+        fontFamily: "system-ui, Arial, sans-serif",
+      }}
+    >
+      <h1 style={{ color: "#713247", marginBottom: "8px" }}>
         Draft Registrations
       </h1>
+
       <p style={{ color: "#555", marginTop: 0 }}>
         Saved registration forms that have not yet been submitted.
       </p>
 
-      <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
+      <div
+        style={{
+          display: "flex",
+          gap: "10px",
+          marginBottom: "20px",
+        }}
+      >
         <Link to="/registration/new">
           <button
             style={{
-              background: "#087447",
+              background: "#713247",
               color: "#FFF",
               border: "2px solid #C9A227",
               borderRadius: "7px",
@@ -134,7 +174,7 @@ function Drafts() {
           disabled={loading}
           style={{
             background: "#FFFFFF",
-            color: "#075B3A",
+            color: "#713247",
             border: "2px solid #C9A227",
             borderRadius: "7px",
             padding: "10px 20px",
@@ -167,7 +207,9 @@ function Drafts() {
       )}
 
       {!loading && !error && drafts.length === 0 && (
-        <p style={{ color: "#666" }}>No draft registrations available.</p>
+        <p style={{ color: "#666" }}>
+          No draft registrations available.
+        </p>
       )}
 
       {drafts.length > 0 && (
@@ -182,7 +224,12 @@ function Drafts() {
           }}
         >
           <thead>
-            <tr style={{ background: "#F7F8F3", textAlign: "left" }}>
+            <tr
+              style={{
+                background: "#F7EEF1",
+                textAlign: "left",
+              }}
+            >
               <th style={thStyle}>#</th>
               <th style={thStyle}>Type</th>
               <th style={thStyle}>Business Name</th>
@@ -191,14 +238,33 @@ function Drafts() {
               <th style={thStyle}>Actions</th>
             </tr>
           </thead>
+
           <tbody>
             {drafts.map((draft, index) => (
-              <tr key={draft.id} style={{ borderTop: "1px solid #E5E5E5" }}>
+              <tr
+                key={draft.id}
+                style={{
+                  borderTop: "1px solid #E5E5E5",
+                }}
+              >
                 <td style={tdStyle}>{index + 1}</td>
-                <td style={tdStyle}>{draft.registration_type || "—"}</td>
-                <td style={tdStyle}>{draft.business_name || "—"}</td>
-                <td style={tdStyle}>{draft.business_nature || "—"}</td>
-                <td style={tdStyle}>{formatDate(draft.updated_at)}</td>
+
+                <td style={tdStyle}>
+                  {draft.registration_type || "—"}
+                </td>
+
+                <td style={tdStyle}>
+                  {draft.business_name || "—"}
+                </td>
+
+                <td style={tdStyle}>
+                  {draft.business_nature || "—"}
+                </td>
+
+                <td style={tdStyle}>
+                  {formatDate(draft.updated_at)}
+                </td>
+
                 <td style={tdStyle}>
                   <button
                     type="button"
@@ -207,7 +273,7 @@ function Drafts() {
                     }
                     style={{
                       marginRight: "8px",
-                      background: "#087447",
+                      background: "#713247",
                       color: "#FFF",
                       border: "none",
                       borderRadius: "6px",
@@ -218,6 +284,7 @@ function Drafts() {
                   >
                     Continue
                   </button>
+
                   <button
                     type="button"
                     onClick={() => deleteDraft(draft.id)}
@@ -247,7 +314,7 @@ const thStyle: React.CSSProperties = {
   padding: "12px 14px",
   fontSize: "13px",
   fontWeight: 700,
-  color: "#075B3A",
+  color: "#713247",
 };
 
 const tdStyle: React.CSSProperties = {

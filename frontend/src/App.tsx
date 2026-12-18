@@ -49,7 +49,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
           justifyContent: "center",
           alignItems: "center",
           backgroundColor: "#f8fafc",
-          color: "#075B3A",
+          color: "#713247",
           fontSize: "16px",
           fontWeight: 600,
         }}
@@ -144,7 +144,20 @@ function App() {
           path="/"
           element={
             loading ? (
-              <div>Checking authentication...</div>
+              <div
+                style={{
+                  minHeight: "100vh",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  backgroundColor: "#f8fafc",
+                  color: "#713247",
+                  fontSize: "16px",
+                  fontWeight: 600,
+                }}
+              >
+                Checking authentication...
+              </div>
             ) : session ? (
               <Navigate to="/dashboard" replace />
             ) : (
@@ -238,15 +251,8 @@ function App() {
         />
 
         {/* ==================================================
-            REPORTS
-            URL: /reports
-            ================================================== */}
-
-        
-
-        {/* ==================================================
             REPORT PAGE
-            URL: /report-page
+            URL: /reports
             ================================================== */}
 
         <Route

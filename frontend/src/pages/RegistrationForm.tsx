@@ -1,31 +1,61 @@
+
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
+import { supabase } from "../lib/supabase";
 
 // =========================================================
 // API URL
 // =========================================================
 
-const API_URL = "http://localhost:5000/api/registrations";
+
 
 // =========================================================
 // SAFE JSON PARSER
-// Prevents "Unexpected token '<'" when the backend returns
-// an HTML 404 page instead of JSON.
 // =========================================================
 
-async function parseJsonSafe(response: Response) {
-  const text = await response.text();
+// =========================================================
+// SUPABASE REGISTRATION FUNCTION
+// =========================================================
 
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new Error(
-      `Server returned non-JSON (HTTP ${response.status}).\n\n` +
-        `URL: ${response.url}\n\n` +
-        `This usually means the backend route does not exist ` +
-        `or the API server is not running on the expected port.`
-    );
+async function callRegistrationFunction(
+  body: Record<string, unknown>
+) {
+  const { data, error } = await supabase.functions.invoke(
+    "registrations",
+    {
+      method: "POST",
+      body,
+    }
+  );
+
+  if (error) {
+    let message = error.message;
+
+    const context = (
+      error as { context?: unknown }
+    ).context;
+
+    if (context instanceof Response) {
+      try {
+        const result = await context.clone().json();
+
+        message =
+          result.error ||
+          result.message ||
+          message;
+      } catch {
+        // Keep the original error message.
+      }
+    }
+
+    throw new Error(message);
   }
+
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+
+  return data;
 }
 
 // =========================================================
@@ -44,8 +74,6 @@ interface RegistrationFormData {
   nationalityOrigin: string;
   residence: string;
   otherOccupation: string;
-
-  // OFFICE PROCESSING
   nic: string;
   contactNumber: string;
   gnDivision: string;
@@ -75,9 +103,7 @@ interface PartnershipFormData {
   principalPlace: string;
   commencementDate: string;
   otherBusinessNames: string;
-
   partners: PartnershipPartner[];
-
   contactNumber: string;
   gnDivision: string;
 }
@@ -101,7 +127,6 @@ function createPartner(): PartnershipPartner {
       Date.now().toString() +
       "-" +
       Math.random().toString(36).substring(2),
-
     individualName: "",
     formerName: "",
     nationality: "Sri Lanka",
@@ -145,9 +170,7 @@ function createEmptyPartnershipForm(): PartnershipFormData {
     principalPlace: "",
     commencementDate: "",
     otherBusinessNames: "",
-
     partners: [createPartner()],
-
     contactNumber: "",
     gnDivision: "",
   };
@@ -158,96 +181,43 @@ function createEmptyPartnershipForm(): PartnershipFormData {
 // =========================================================
 
 export default function RegistrationForm() {
-  // =======================================================
-  // GET ID FROM /registration/edit/:id
-  // =======================================================
-
   const { id: editId } = useParams<{ id: string }>();
 
-  // =======================================================
-  // ACTIVE FORM
-  // =======================================================
-
-  const [activeForm, setActiveForm] = useState<"individual" | "partnership">(
-    "individual"
-  );
-
-  // =======================================================
-  // FILE INPUT
-  // =======================================================
+  const [activeForm, setActiveForm] = useState<
+    "individual" | "partnership"
+  >("individual");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // =======================================================
-  // INDIVIDUAL FORM DATA
-  // =======================================================
 
   const [form, setForm] = useState<RegistrationFormData>(
     createEmptyIndividualForm()
   );
 
-  // =======================================================
-  // PARTNERSHIP FORM DATA
-  // =======================================================
-
-  const [partnershipForm, setPartnershipForm] = useState<PartnershipFormData>(
-    createEmptyPartnershipForm()
-  );
-
-  // =======================================================
-  // FILES
-  // =======================================================
+  const [partnershipForm, setPartnershipForm] =
+    useState<PartnershipFormData>(createEmptyPartnershipForm());
 
   const [files, setFiles] = useState<SelectedFile[]>([]);
-
-  // =======================================================
-  // SAVING STATE
-  // =======================================================
-
   const [saving, setSaving] = useState(false);
-
-  // =======================================================
-  // LOADING EXISTING DRAFT
-  // =======================================================
-
   const [loadingDraft, setLoadingDraft] = useState(false);
-
-  // =======================================================
-  // DRAFT ID
-  //
-  // null  = new registration
-  // value = existing draft
-  // =======================================================
-
   const [draftId, setDraftId] = useState<string | null>(editId || null);
 
-  // =======================================================
+  // =========================================================
   // LOAD EXISTING DRAFT
-  // =======================================================
+  // =========================================================
 
   useEffect(() => {
     if (!editId) return;
     loadDraft(editId);
   }, [editId]);
 
-  // =======================================================
-  // LOAD DRAFT FROM BACKEND
-  // =======================================================
-
   async function loadDraft(registrationId: string) {
     try {
       setLoadingDraft(true);
 
-      const response = await fetch(`${API_URL}/${registrationId}`);
-      const result = await parseJsonSafe(response); // ✅ safe parse
-
-      if (!response.ok) {
-        throw new Error(result.message || "Unable to load registration.");
-      }
-
-      // ---------------------------------------------------
-      // DO NOT ALLOW EDITING SUBMITTED RECORD
-      // ---------------------------------------------------
+      const result = await callRegistrationFunction({
+  action: "get_one",
+  id: registrationId,
+});
 
       const status = String(result.status || "").toUpperCase();
 
@@ -261,18 +231,11 @@ export default function RegistrationForm() {
 
       setDraftId(String(result.id ?? registrationId));
 
-      // ---------------------------------------------------
-      // DETERMINE REGISTRATION TYPE
-      // ---------------------------------------------------
-
       const registrationType = String(
         result.registration_type ?? result.registrationType ?? "INDIVIDUAL"
       ).toUpperCase();
 
-      // ===================================================
       // INDIVIDUAL
-      // ===================================================
-
       if (registrationType === "INDIVIDUAL") {
         setActiveForm("individual");
 
@@ -299,10 +262,7 @@ export default function RegistrationForm() {
         });
       }
 
-      // ===================================================
       // PARTNERSHIP
-      // ===================================================
-
       if (registrationType === "PARTNERSHIP") {
         setActiveForm("partnership");
 
@@ -352,16 +312,12 @@ export default function RegistrationForm() {
   }
 
   // =========================================================
-  // UPDATE INDIVIDUAL FIELD
+  // UPDATE FORM FIELDS
   // =========================================================
 
   function updateField(field: keyof RegistrationFormData, value: string) {
     setForm((previous) => ({ ...previous, [field]: value }));
   }
-
-  // =========================================================
-  // UPDATE PARTNERSHIP BUSINESS FIELD
-  // =========================================================
 
   function updatePartnershipField(
     field:
@@ -377,10 +333,6 @@ export default function RegistrationForm() {
     setPartnershipForm((previous) => ({ ...previous, [field]: value }));
   }
 
-  // =========================================================
-  // UPDATE PARTNER FIELD
-  // =========================================================
-
   function updatePartnerField(
     partnerId: string,
     field: keyof Omit<PartnershipPartner, "id">,
@@ -395,7 +347,7 @@ export default function RegistrationForm() {
   }
 
   // =========================================================
-  // ADD PARTNER
+  // ADD / REMOVE PARTNERS
   // =========================================================
 
   function addPartner() {
@@ -404,10 +356,6 @@ export default function RegistrationForm() {
       partners: [...previous.partners, createPartner()],
     }));
   }
-
-  // =========================================================
-  // REMOVE PARTNER
-  // =========================================================
 
   function removePartner(partnerId: string) {
     if (partnershipForm.partners.length <= 1) {
@@ -426,7 +374,6 @@ export default function RegistrationForm() {
   // =========================================================
 
   function changeActiveForm(formType: "individual" | "partnership") {
-    // Switching type on a new form starts a new registration.
     if (!editId) {
       setDraftId(null);
     }
@@ -471,16 +418,12 @@ export default function RegistrationForm() {
     }
   }
 
-  // =========================================================
-  // REMOVE FILE
-  // =========================================================
-
   function removeFile(id: string) {
     setFiles((previous) => previous.filter((item) => item.id !== id));
   }
 
   // =========================================================
-  // VALIDATE INDIVIDUAL FORM
+  // VALIDATION
   // =========================================================
 
   function validateIndividualForm() {
@@ -527,10 +470,6 @@ export default function RegistrationForm() {
     return true;
   }
 
-  // =========================================================
-  // VALIDATE PARTNERSHIP FORM
-  // =========================================================
-
   function validatePartnershipForm() {
     if (!partnershipForm.businessName.trim()) {
       alert("Please enter the Business Name.");
@@ -555,6 +494,7 @@ export default function RegistrationForm() {
 
     for (let index = 0; index < partnershipForm.partners.length; index++) {
       const partner = partnershipForm.partners[index];
+
       if (!partner.individualName.trim()) {
         alert(`Please enter the Present Name of Partner ${index + 1}.`);
         return false;
@@ -628,173 +568,130 @@ export default function RegistrationForm() {
 
   // =========================================================
   // SAVE DRAFT
-  //
-  // NEW DRAFT    → POST  /api/registrations/draft
-  // EXISTING     → PUT   /api/registrations/draft/:id   ← ✅ FIXED
   // =========================================================
 
   async function saveDraft() {
-    try {
-      setSaving(true);
+  try {
+    setSaving(true);
 
-      const payload = createPayload();
-      const isExisting = Boolean(draftId); // capture BEFORE setState
+    const payload = createPayload();
+    const isExisting = Boolean(draftId);
 
-      let response: Response;
+    const result = await callRegistrationFunction({
+      action: isExisting
+        ? "update_draft"
+        : "create_draft",
+      ...(isExisting ? { id: draftId } : {}),
+      payload,
+    });
 
-      if (isExisting) {
-        // ✅ FIXED: /draft/:id
-        response = await fetch(`${API_URL}/draft/${draftId}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-      } else {
-        response = await fetch(`${API_URL}/draft`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-      }
-
-      const result = await parseJsonSafe(response); // ✅ safe parse
-
-      if (!response.ok) {
-        throw new Error(result.message || "Unable to save draft.");
-      }
-
-      if (result.id) {
-        setDraftId(String(result.id));
-      }
-
-      if (isExisting) {
-        alert(
-          activeForm === "individual"
-            ? "Individual BNR draft updated successfully."
-            : "Partnership BNR draft updated successfully."
-        );
-      } else {
-        alert(
-          activeForm === "individual"
-            ? `Individual BNR draft saved successfully.\n\nDraft ID: ${result.id}`
-            : `Partnership BNR draft saved successfully.\n\nDraft ID: ${result.id}`
-        );
-      }
-    } catch (error) {
-      console.error("Save Draft Error:", error);
-      alert(
-        error instanceof Error
-          ? error.message
-          : "Failed to save draft.\n\nPlease make sure the backend server is running."
-      );
-    } finally {
-      setSaving(false);
+    if (!result.id) {
+      throw new Error("Registration ID was not returned.");
     }
+
+    setDraftId(String(result.id));
+
+    if (isExisting) {
+      alert(
+        activeForm === "individual"
+          ? "Individual BNR draft updated successfully."
+          : "Partnership BNR draft updated successfully."
+      );
+    } else {
+      alert(
+        activeForm === "individual"
+          ? `Individual BNR draft saved successfully.\n\nDraft ID: ${result.id}`
+          : `Partnership BNR draft saved successfully.\n\nDraft ID: ${result.id}`
+      );
+    }
+  } catch (error) {
+    console.error("Save Draft Error:", error);
+
+    alert(
+      error instanceof Error
+        ? error.message
+        : "Unable to save draft. Please try again."
+    );
+  } finally {
+    setSaving(false);
   }
+}
 
   // =========================================================
   // SUBMIT REGISTRATION
-  //
-  // Step 1 — persist the form:
-  //   Existing → PUT  /api/registrations/draft/:id
-  //   New      → POST /api/registrations/draft
-  //
-  // Step 2 — submit & generate registration number:
-  //   POST /api/registrations/:id/submit
-  //
-  // Step 3 — redirect to review page
   // =========================================================
 
   async function submitRegistration() {
-    const isValid =
-      activeForm === "individual"
-        ? validateIndividualForm()
-        : validatePartnershipForm();
+  const isValid =
+    activeForm === "individual"
+      ? validateIndividualForm()
+      : validatePartnershipForm();
 
-    if (!isValid) return;
+  if (!isValid) return;
 
-    try {
-      setSaving(true);
+  try {
+    setSaving(true);
 
-      const payload = createPayload();
-      let targetId = draftId;
+    const payload = createPayload();
 
-      // =====================================================
-      // STEP 1 — SAVE / UPDATE DRAFT
-      // =====================================================
+    let targetId = draftId;
 
-      if (draftId) {
-        // ✅ FIXED: /draft/:id
-        const updateRes = await fetch(`${API_URL}/draft/${draftId}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const updateJson = await parseJsonSafe(updateRes);
+    // STEP 1: SAVE OR UPDATE DRAFT
 
-        if (!updateRes.ok) {
-          throw new Error(
-            updateJson.message || "Unable to save registration for review."
-          );
-        }
-      } else {
-        const createRes = await fetch(`${API_URL}/draft`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const createJson = await parseJsonSafe(createRes);
-
-        if (!createRes.ok) {
-          throw new Error(
-            createJson.message || "Unable to save registration for review."
-          );
-        }
-        if (!createJson.id) {
-          throw new Error(
-            "Registration ID was not returned by the server."
-          );
-        }
-        targetId = String(createJson.id);
-        setDraftId(targetId);
-      }
-
-      if (!targetId) {
-        throw new Error("Registration ID was not returned by the server.");
-      }
-
-      // =====================================================
-      // STEP 2 — SUBMIT THE DRAFT (generates registration no.)
-      // =====================================================
-
-      const submitRes = await fetch(`${API_URL}/${targetId}/submit`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+    if (draftId) {
+      await callRegistrationFunction({
+        action: "update_draft",
+        id: draftId,
+        payload,
       });
-      const submitJson = await parseJsonSafe(submitRes);
+    } else {
+      const createResult =
+        await callRegistrationFunction({
+          action: "create_draft",
+          payload,
+        });
 
-      if (!submitRes.ok) {
+      if (!createResult.id) {
         throw new Error(
-          submitJson.message || "Unable to submit registration."
+          "Registration ID was not returned by the server."
         );
       }
 
-      // =====================================================
-      // STEP 3 — GO TO REVIEW PAGE
-      // =====================================================
-
-      window.location.href = `/registration/review/${targetId}`;
-    } catch (error) {
-      console.error("Submit Registration Review Error:", error);
-      alert(
-        error instanceof Error
-          ? error.message
-          : "Unable to open the registration review."
-      );
-    } finally {
-      setSaving(false);
+      targetId = String(createResult.id);
+      setDraftId(targetId);
     }
+
+    if (!targetId) {
+      throw new Error("Registration ID is missing.");
+    }
+
+    // STEP 2: SUBMIT REGISTRATION
+
+    await callRegistrationFunction({
+      action: "submit",
+      id: targetId,
+    });
+
+    // STEP 3: OPEN REVIEW PAGE
+
+    window.location.href =
+      `/registration/review/${targetId}`;
+
+  } catch (error) {
+    console.error(
+      "Submit Registration Review Error:",
+      error
+    );
+
+    alert(
+      error instanceof Error
+        ? error.message
+        : "Unable to submit registration."
+    );
+  } finally {
+    setSaving(false);
   }
+}
 
   // =========================================================
   // LOADING SCREEN
@@ -809,7 +706,7 @@ export default function RegistrationForm() {
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: "#F7F8F3",
-          color: "#075B3A",
+          color: "#713247",
           fontFamily:
             '"Noto Sans Tamil", "Latha", "Segoe UI", Arial, sans-serif',
           fontSize: "18px",
@@ -822,29 +719,27 @@ export default function RegistrationForm() {
   }
 
   // =========================================================
-  // RETURN UI — UNCHANGED
+  // RETURN UI
   // =========================================================
 
   return (
     <div
       className="bnr-page"
       style={{
-        backgroundColor: "#F7F8F3",
-        color: "#173B2A",
+        backgroundColor: "#e9d2db",
+        color: "#3F1B29",
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
       }}
     >
-      {/* =====================================================
-          GOVERNMENT HEADER
-      ====================================================== */}
+      {/* GOVERNMENT HEADER */}
 
       <header
         className="bnr-header"
         style={{
           background:
-            "linear-gradient(135deg, #075B3A 0%, #087447 55%, #06452E 100%)",
+            "linear-gradient(135deg, #542337 0%, #713247 55%, #3F1B29 100%)",
           borderBottom: "3px solid #C9A227",
           padding: "18px 25px",
         }}
@@ -955,9 +850,7 @@ export default function RegistrationForm() {
         </div>
       </header>
 
-      {/* =====================================================
-          PAGE CONTENT
-      ====================================================== */}
+      {/* PAGE CONTENT */}
 
       <main
         className="bnr-container"
@@ -970,9 +863,7 @@ export default function RegistrationForm() {
           boxSizing: "border-box",
         }}
       >
-        {/* =================================================
-            NAVIGATION TABS
-        ================================================== */}
+        {/* NAVIGATION TABS */}
 
         <div
           className="bnr-tabs"
@@ -989,11 +880,11 @@ export default function RegistrationForm() {
             onClick={() => changeActiveForm("individual")}
             style={{
               backgroundColor:
-                activeForm === "individual" ? "#087447" : "#FFFFFF",
-              color: activeForm === "individual" ? "#FFFFFF" : "#075B3A",
+                activeForm === "individual" ? "#713247" : "#FFFFFF",
+              color: activeForm === "individual" ? "#FFFFFF" : "#713247",
               border:
                 activeForm === "individual"
-                  ? "1px solid #087447"
+                  ? "1px solid #713247"
                   : "1px solid #D8D8D8",
               borderRadius: "8px",
               minWidth: "260px",
@@ -1023,11 +914,11 @@ export default function RegistrationForm() {
             onClick={() => changeActiveForm("partnership")}
             style={{
               backgroundColor:
-                activeForm === "partnership" ? "#087447" : "#FFFFFF",
-              color: activeForm === "partnership" ? "#FFFFFF" : "#075B3A",
+                activeForm === "partnership" ? "#713247" : "#FFFFFF",
+              color: activeForm === "partnership" ? "#FFFFFF" : "#713247",
               border:
                 activeForm === "partnership"
-                  ? "1px solid #087447"
+                  ? "1px solid #713247"
                   : "1px solid #D8D8D8",
               borderRadius: "8px",
               minWidth: "260px",
@@ -1053,9 +944,7 @@ export default function RegistrationForm() {
           </button>
         </div>
 
-        {/* =================================================
-            FORM CARD
-        ================================================== */}
+        {/* FORM CARD */}
 
         <section
           className="bnr-form-wrapper"
@@ -1067,9 +956,7 @@ export default function RegistrationForm() {
             overflow: "hidden",
           }}
         >
-          {/* =================================================
-              INDIVIDUAL FORM
-          ================================================== */}
+          {/* INDIVIDUAL FORM */}
 
           {activeForm === "individual" && (
             <>
@@ -1345,6 +1232,8 @@ export default function RegistrationForm() {
                   />
                 </div>
 
+                {/* OFFICE PROCESSING */}
+
                 <div
                   className="office-processing"
                   style={{
@@ -1465,6 +1354,8 @@ export default function RegistrationForm() {
                   </div>
                 </div>
 
+                {/* SUPPORTING DOCUMENTS */}
+
                 <div
                   className="documents-section"
                   style={{
@@ -1524,8 +1415,8 @@ export default function RegistrationForm() {
                     {saving
                       ? "Saving..."
                       : draftId
-                      ? "Update Draft"
-                      : "Save Draft"}
+                        ? "Update Draft"
+                        : "Save Draft"}
                   </button>
 
                   <button
@@ -1540,9 +1431,7 @@ export default function RegistrationForm() {
             </>
           )}
 
-          {/* =================================================
-              PARTNERSHIP FORM
-          ================================================== */}
+          {/* PARTNERSHIP FORM */}
 
           {activeForm === "partnership" && (
             <>
@@ -1894,6 +1783,8 @@ export default function RegistrationForm() {
                   </button>
                 </div>
 
+                {/* PARTNERSHIP OFFICE PROCESSING */}
+
                 <div
                   className="office-processing"
                   style={{
@@ -1981,6 +1872,8 @@ export default function RegistrationForm() {
                   </div>
                 </div>
 
+                {/* PARTNERSHIP DOCUMENTS */}
+
                 <div
                   className="documents-section"
                   style={{
@@ -2040,8 +1933,8 @@ export default function RegistrationForm() {
                     {saving
                       ? "Saving..."
                       : draftId
-                      ? "Update Draft"
-                      : "Save Draft"}
+                        ? "Update Draft"
+                        : "Save Draft"}
                   </button>
 
                   <button
@@ -2060,13 +1953,12 @@ export default function RegistrationForm() {
         </section>
       </main>
 
-      {/* =====================================================
-          FOOTER
-      ====================================================== */}
+      {/* FOOTER */}
 
       <footer
         style={{
-          background: "linear-gradient(135deg, #075B3A, #06452E)",
+          background:
+            "linear-gradient(135deg, #542337 0%, #3F1B29 100%)",
           borderTop: "3px solid #C9A227",
           color: "#FFFFFF",
           textAlign: "center",
@@ -2140,12 +2032,12 @@ export default function RegistrationForm() {
         </div>
       </footer>
 
-      {/* =====================================================
-          PAGE CSS — UNCHANGED
-      ====================================================== */}
+      {/* PAGE CSS — MAROON THEME */}
 
       <style>{`
-        * { box-sizing: border-box; }
+        * {
+          box-sizing: border-box;
+        }
 
         .bnr-page {
           font-family:
@@ -2167,7 +2059,7 @@ export default function RegistrationForm() {
 
         .bnr-tabs button:focus {
           outline: none;
-          box-shadow: 0 0 0 3px rgba(8, 116, 71, 0.15);
+          box-shadow: 0 0 0 3px rgba(113, 50, 71, 0.15);
         }
 
         .bnr-field {
@@ -2193,14 +2085,16 @@ export default function RegistrationForm() {
         }
 
         .field-number {
-          color: #173B2A;
+          color: #713247;
           font-size: 16px;
           font-weight: 700;
           line-height: 1.35;
           text-align: left;
         }
 
-        .question-text { min-width: 0; }
+        .question-text {
+          min-width: 0;
+        }
 
         .label-tamil {
           color: #202020;
@@ -2242,8 +2136,8 @@ export default function RegistrationForm() {
         .office-field input:focus,
         .office-field select:focus {
           background: #FFFFFF;
-          border-color: #087447;
-          box-shadow: 0 0 0 3px rgba(8, 116, 71, 0.10);
+          border-color: #713247;
+          box-shadow: 0 0 0 3px rgba(113, 50, 71, 0.10);
         }
 
         .bnr-field input::placeholder,
@@ -2257,19 +2151,24 @@ export default function RegistrationForm() {
           gap: 6px;
         }
 
-        .office-field label { color: #222222; }
-        .office-field select { cursor: pointer; }
+        .office-field label {
+          color: #222222;
+        }
+
+        .office-field select {
+          cursor: pointer;
+        }
 
         .partners-heading {
           padding: 18px 30px 12px;
-          background: #F7F8F3;
-          border-bottom: 1px solid #D8D8D8;
+          background: #F7EEF1;
+          border-bottom: 1px solid #E5D5DB;
           text-align: left;
         }
 
         .partners-heading h3 {
           margin: 0 0 4px 0;
-          color: #075B3A;
+          color: #542337;
           font-size: 18px;
           font-weight: 700;
         }
@@ -2302,7 +2201,7 @@ export default function RegistrationForm() {
         }
 
         .partner-header strong {
-          color: #075B3A;
+          color: #542337;
           font-size: 16px;
         }
 
@@ -2316,7 +2215,9 @@ export default function RegistrationForm() {
           font-weight: 600;
         }
 
-        .remove-partner-button:hover { background: #FFF3F2; }
+        .remove-partner-button:hover {
+          background: #FFF3F2;
+        }
 
         .add-partner-area {
           display: flex;
@@ -2326,8 +2227,8 @@ export default function RegistrationForm() {
 
         .add-partner-button {
           background: #FFFFFF;
-          color: #075B3A;
-          border: 2px solid #087447;
+          color: #713247;
+          border: 2px solid #713247;
           border-radius: 7px;
           padding: 10px 25px;
           font-weight: 700;
@@ -2335,11 +2236,13 @@ export default function RegistrationForm() {
           font-size: 14px;
         }
 
-        .add-partner-button:hover { background: #F2F8F4; }
+        .add-partner-button:hover {
+          background: #F7EEF1;
+        }
 
         .upload-area {
-          border: 2px dashed #C9A227;
-          background: #F8FAF6;
+          border: 2px dashed #B98798;
+          background: #FCF8FA;
           padding: 25px;
           border-radius: 8px;
           display: flex;
@@ -2350,15 +2253,23 @@ export default function RegistrationForm() {
           gap: 6px;
         }
 
-        .upload-area:hover { background: #F1F7F2; }
+        .upload-area:hover {
+          background: #F7EEF1;
+        }
 
         .upload-icon {
-          color: #087447;
+          color: #713247;
           font-size: 28px;
         }
 
-        .upload-area strong { color: #075B3A; }
-        .upload-area span { color: #666666; font-size: 13px; }
+        .upload-area strong {
+          color: #542337;
+        }
+
+        .upload-area span {
+          color: #666666;
+          font-size: 13px;
+        }
 
         .selected-files {
           margin-top: 15px;
@@ -2372,7 +2283,8 @@ export default function RegistrationForm() {
           justify-content: space-between;
           align-items: center;
           padding: 10px 12px;
-          background: #F5F5F5;
+          background: #F8F3F5;
+          border: 1px solid #E8DCE1;
           border-radius: 6px;
         }
 
@@ -2389,13 +2301,13 @@ export default function RegistrationForm() {
           justify-content: flex-end;
           gap: 12px;
           padding: 18px 30px;
-          background: #F7F8F3;
-          border-top: 1px solid #E0E0E0;
+          background: #F7EEF1;
+          border-top: 1px solid #E5D5DB;
         }
 
         .draft-button {
           background: #FFFFFF;
-          color: #075B3A;
+          color: #713247;
           border: 2px solid #C9A227;
           border-radius: 7px;
           padding: 11px 22px;
@@ -2403,10 +2315,12 @@ export default function RegistrationForm() {
           cursor: pointer;
         }
 
-        .draft-button:hover { background: #FFFDF5; }
+        .draft-button:hover {
+          background: #FFFDF5;
+        }
 
         .submit-button {
-          background: #087447;
+          background: #713247;
           color: #FFFFFF;
           border: 2px solid #C9A227;
           border-radius: 7px;
@@ -2415,7 +2329,9 @@ export default function RegistrationForm() {
           cursor: pointer;
         }
 
-        .submit-button:hover { background: #075B3A; }
+        .submit-button:hover {
+          background: #542337;
+        }
 
         .draft-button:disabled,
         .submit-button:disabled {
@@ -2424,7 +2340,9 @@ export default function RegistrationForm() {
         }
 
         @media (max-width: 850px) {
-          .bnr-header-inner { flex-wrap: wrap; }
+          .bnr-header-inner {
+            flex-wrap: wrap;
+          }
 
           .bnr-field {
             grid-template-columns: 1fr;
@@ -2433,15 +2351,31 @@ export default function RegistrationForm() {
             min-height: auto;
           }
 
-          .office-grid { grid-template-columns: 1fr !important; }
-          .bnr-tabs { flex-direction: column; }
-          .bnr-tabs button { width: 100%; }
-          .partner-header { padding: 10px 20px; }
+          .office-grid {
+            grid-template-columns: 1fr !important;
+          }
+
+          .bnr-tabs {
+            flex-direction: column;
+          }
+
+          .bnr-tabs button {
+            width: 100%;
+          }
+
+          .partner-header {
+            padding: 10px 20px;
+          }
         }
 
         @media (max-width: 600px) {
-          .bnr-container { padding: 12px 10px 25px !important; }
-          .bnr-header { padding: 12px !important; }
+          .bnr-container {
+            padding: 12px 10px 25px !important;
+          }
+
+          .bnr-header {
+            padding: 12px !important;
+          }
 
           .bnr-header-inner {
             flex-direction: column;
@@ -2454,24 +2388,44 @@ export default function RegistrationForm() {
             height: 70px !important;
           }
 
-          .bnr-field { padding: 10px 16px; }
+          .bnr-field {
+            padding: 10px 16px;
+          }
 
           .question-label {
             grid-template-columns: 30px 1fr;
             column-gap: 6px;
           }
 
-          .label-tamil { font-size: 14px; }
-          .label-english { font-size: 12px; }
+          .label-tamil {
+            font-size: 14px;
+          }
+
+          .label-english {
+            font-size: 12px;
+          }
 
           .bnr-field input,
           .office-field input,
-          .office-field select { height: 42px; }
+          .office-field select {
+            height: 42px;
+          }
 
-          .bnr-submit-area { flex-direction: column; }
-          .bnr-submit-area button { width: 100%; }
-          .partners-heading { padding: 15px 16px 10px; }
-          .partner-header { padding: 10px 16px; }
+          .bnr-submit-area {
+            flex-direction: column;
+          }
+
+          .bnr-submit-area button {
+            width: 100%;
+          }
+
+          .partners-heading {
+            padding: 15px 16px 10px;
+          }
+
+          .partner-header {
+            padding: 10px 16px;
+          }
 
           .selected-file {
             flex-direction: column;

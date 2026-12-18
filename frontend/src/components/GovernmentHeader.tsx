@@ -1,8 +1,9 @@
-// ============================================================
-// GOVERNMENT HEADER
-// Shared by RegistrationForm and Dashboard
-// Manmunai West Divisional Secretariat
-// ============================================================
+
+ // ============================================================
+ // GOVERNMENT HEADER
+ // Shared by RegistrationForm and Dashboard
+ // Manmunai West Divisional Secretariat
+ // ============================================================
 
 export default function GovernmentHeader() {
   return (
@@ -10,7 +11,7 @@ export default function GovernmentHeader() {
       className="bnr-header"
       style={{
         background:
-          "linear-gradient(135deg, #075B3A 0%, #087447 55%, #06452E 100%)",
+          "linear-gradient(135deg, #542337 0%, #713247 55%, #3F1B29 100%)",
 
         borderBottom:
           "3px solid #C9A227",

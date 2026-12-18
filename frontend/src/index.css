@@ -1,8 +1,10 @@
+
 /* =========================================================
    BUSINESS REGISTRATION SYSTEM
    GLOBAL CSS
    English + Tamil + Sinhala
    Manmunai West Divisional Secretariat
+   BURGUNDY + GOLD THEME
    ========================================================= */
 
 
@@ -10,9 +12,7 @@
    1. LOCAL FONTS
    ========================================================= */
 
-/* -------------------------
-   ENGLISH
-   ------------------------- */
+/* ENGLISH */
 
 @font-face {
   font-family: "Noto Sans Local";
@@ -31,9 +31,7 @@
 }
 
 
-/* -------------------------
-   TAMIL
-   ------------------------- */
+/* TAMIL */
 
 @font-face {
   font-family: "Noto Sans Tamil Local";
@@ -52,9 +50,7 @@
 }
 
 
-/* -------------------------
-   SINHALA
-   ------------------------- */
+/* SINHALA */
 
 @font-face {
   font-family: "Noto Sans Sinhala Local";
@@ -75,74 +71,87 @@
 
 /* =========================================================
    2. ROOT VARIABLES
+   BURGUNDY + GOLD COLOUR THEME
    ========================================================= */
 
 :root {
-  /* Government Green / Gold Theme */
-  --primary: #087447;
-  --primary-dark: #075b3a;
-  --primary-deep: #06452e;
-  --primary-light: #eaf6f0;
+  /* Primary Burgundy */
 
-  --secondary: #c9a227;
-  --secondary-dark: #a98412;
-  --secondary-light: #fff8df;
+  --primary: #713247;
+  --primary-dark: #512232;
+  --primary-deep: #3F1928;
+  --primary-light: #F5EDEF;
 
-  --success: #15803d;
-  --success-light: #ecfdf3;
+  /* Secondary Gold */
 
-  --warning: #d97706;
-  --warning-light: #fff7ed;
+  --secondary: #C9A227;
+  --secondary-dark: #A98412;
+  --secondary-light: #FFF8DF;
 
-  --danger: #dc2626;
-  --danger-light: #fef2f2;
+  /* Status Colours */
 
-  --info: #2563eb;
-  --info-light: #eff6ff;
+  --success: #15803D;
+  --success-light: #ECFDF3;
+
+  --warning: #D97706;
+  --warning-light: #FFF7ED;
+
+  --danger: #DC2626;
+  --danger-light: #FEF2F2;
+
+  --info: #2563EB;
+  --info-light: #EFF6FF;
 
 
   /* Text */
-  --text: #26352e;
-  --text-dark: #173b2a;
-  --text-secondary: #60756b;
-  --text-light: #82928a;
+
+  --text: #352B30;
+  --text-dark: #512232;
+  --text-secondary: #75636B;
+  --text-light: #998B91;
 
 
   /* Background */
-  --bg: #f5f7f3;
-  --surface: #ffffff;
-  --surface-soft: #f8faf7;
+
+  --bg: #F8F5F6;
+  --surface: #FFFFFF;
+  --surface-soft: #FCF8FA;
 
 
   /* Borders */
-  --border: #d8dfda;
-  --border-light: #e8ece9;
-  --border-green: #b9d8c8;
-  --border-gold: #c9a227;
+
+  --border: #E2D5DA;
+  --border-light: #F0E7EB;
+  --border-green: #DCC5CE;
+  --border-gold: #C9A227;
 
 
   /* Shadows */
+
   --shadow-sm:
-    0 1px 3px rgba(15, 23, 42, 0.08);
+    0 1px 3px rgba(63, 25, 40, 0.08);
 
   --shadow-md:
-    0 4px 14px rgba(15, 23, 42, 0.10);
+    0 4px 14px rgba(63, 25, 40, 0.10);
 
   --shadow-lg:
-    0 12px 35px rgba(15, 23, 42, 0.13);
+    0 12px 35px rgba(63, 25, 40, 0.13);
 
 
   /* Radius */
+
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
 
 
   /* Layout */
+
   --sidebar-width: 250px;
 
 
   /* Fonts */
+
   --font-main:
     "Noto Sans Local",
     "Segoe UI",
@@ -307,7 +316,7 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 3px solid rgba(8, 116, 71, 0.18);
+  outline: 3px solid rgba(113, 50, 71, 0.18);
   outline-offset: 1px;
 }
 
@@ -340,7 +349,7 @@ select:focus-visible {
 }
 
 .btn-primary {
-  color: #ffffff;
+  color: #FFFFFF;
   background: var(--primary);
 }
 
@@ -350,22 +359,22 @@ select:focus-visible {
 }
 
 .btn-success {
-  color: #ffffff;
+  color: #FFFFFF;
   background: var(--success);
 }
 
 .btn-danger {
-  color: #ffffff;
+  color: #FFFFFF;
   background: var(--danger);
 }
 
 .btn-secondary {
   color: var(--text);
-  background: #eef2f0;
+  background: #F1E9ED;
 }
 
 .btn-secondary:hover {
-  background: #e2e8e5;
+  background: #E8DCE2;
 }
 
 
@@ -382,7 +391,7 @@ select {
   font-size: 14px;
 
   color: var(--text);
-  background: #ffffff;
+  background: #FFFFFF;
 
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -409,13 +418,13 @@ textarea {
 
 input::placeholder,
 textarea::placeholder {
-  color: #9aa7a0;
+  color: #A3949B;
 }
 
 input:hover,
 textarea:hover,
 select:hover {
-  border-color: #b9c9c0;
+  border-color: #CBB8C1;
 }
 
 input:focus,
@@ -423,13 +432,13 @@ textarea:focus,
 select:focus {
   border-color: var(--primary);
   box-shadow:
-    0 0 0 3px rgba(8, 116, 71, 0.10);
+    0 0 0 3px rgba(113, 50, 71, 0.10);
 }
 
 input:disabled,
 textarea:disabled,
 select:disabled {
-  background: #f1f5f3;
+  background: #F5F0F2;
   cursor: not-allowed;
 }
 
@@ -440,7 +449,6 @@ select:disabled {
 
 label {
   display: block;
-
   margin-bottom: 7px;
 
   color: var(--text);
@@ -484,7 +492,7 @@ label {
 .stat-card {
   padding: 20px;
 
-  background: #ffffff;
+  background: #FFFFFF;
 
   border: 1px solid var(--border-light);
   border-radius: var(--radius-lg);
@@ -510,7 +518,7 @@ label {
 .stat-card-value {
   margin-top: 5px;
 
-  color: var(--text);
+  color: var(--primary);
   font-size: 28px;
   font-weight: 700;
 }
@@ -524,7 +532,7 @@ label {
   width: 100%;
   overflow-x: auto;
 
-  background: #ffffff;
+  background: #FFFFFF;
 
   border: 1px solid var(--border-light);
   border-radius: var(--radius-lg);
@@ -532,20 +540,18 @@ label {
 
 table {
   width: 100%;
-
   border-collapse: collapse;
-
   font-size: 13px;
 }
 
 thead {
-  background: #f1f6f3;
+  background: #F5EDEF;
 }
 
 th {
   padding: 12px 14px;
 
-  color: #455a50;
+  color: #512232;
   font-size: 12px;
   font-weight: 700;
 
@@ -565,7 +571,7 @@ td {
 }
 
 tbody tr:hover {
-  background: #f8faf9;
+  background: #FCF8FA;
 }
 
 
@@ -587,22 +593,22 @@ tbody tr:hover {
 
 .badge-success {
   color: #166534;
-  background: #dcfce7;
+  background: #DCFCE7;
 }
 
 .badge-warning {
-  color: #92400e;
-  background: #fef3c7;
+  color: #92400E;
+  background: #FEF3C7;
 }
 
 .badge-danger {
-  color: #991b1b;
-  background: #fee2e2;
+  color: #991B1B;
+  background: #FEE2E2;
 }
 
 .badge-info {
-  color: #1e40af;
-  background: #dbeafe;
+  color: #1E40AF;
+  background: #DBEAFE;
 }
 
 
@@ -622,13 +628,13 @@ tbody tr:hover {
   justify-content: space-between;
 
   gap: 15px;
-
   margin-bottom: 20px;
 }
 
 .page-title {
   font-size: 24px;
   font-weight: 700;
+  color: var(--primary-dark);
 }
 
 .page-subtitle {
@@ -712,7 +718,6 @@ tbody tr:hover {
 
 .search-box {
   position: relative;
-
   width: 100%;
   max-width: 350px;
 }
@@ -728,34 +733,32 @@ tbody tr:hover {
 
 .alert {
   padding: 12px 15px;
-
   border-radius: var(--radius-sm);
-
   font-size: 13px;
 }
 
 .alert-success {
   color: #166534;
   background: var(--success-light);
-  border: 1px solid #bbf7d0;
+  border: 1px solid #BBF7D0;
 }
 
 .alert-warning {
-  color: #92400e;
+  color: #92400E;
   background: var(--warning-light);
-  border: 1px solid #fed7aa;
+  border: 1px solid #FED7AA;
 }
 
 .alert-danger {
-  color: #991b1b;
+  color: #991B1B;
   background: var(--danger-light);
-  border: 1px solid #fecaca;
+  border: 1px solid #FECACA;
 }
 
 .alert-info {
-  color: #1e40af;
+  color: #1E40AF;
   background: var(--info-light);
-  border: 1px solid #bfdbfe;
+  border: 1px solid #BFDBFE;
 }
 
 
@@ -785,7 +788,7 @@ tbody tr:hover {
 
   overflow-y: auto;
 
-  background: #ffffff;
+  background: #FFFFFF;
 
   border-radius: var(--radius-lg);
 
@@ -811,7 +814,6 @@ tbody tr:hover {
   justify-content: flex-end;
 
   gap: 10px;
-
   padding: 15px 20px;
 
   border-top: 1px solid var(--border-light);
@@ -826,7 +828,7 @@ tbody tr:hover {
   width: var(--sidebar-width);
   min-height: 100vh;
 
-  background: #ffffff;
+  background: #FFFFFF;
 
   border-right: 1px solid var(--border);
 
@@ -844,7 +846,7 @@ tbody tr:hover {
 
   border-radius: var(--radius-sm);
 
-  color: #455a50;
+  color: #66545D;
 
   font-size: 13px;
   font-weight: 500;
@@ -877,7 +879,7 @@ tbody tr:hover {
 
   padding: 0 22px;
 
-  background: #ffffff;
+  background: #FFFFFF;
 
   border-bottom: 1px solid var(--border);
 
@@ -903,7 +905,7 @@ tbody tr:hover {
 }
 
 .logo-title {
-  color: var(--text);
+  color: var(--primary-dark);
   font-size: 16px;
   font-weight: 700;
 }
@@ -935,16 +937,16 @@ tbody tr:hover {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f3;
+  background: #F5EDEF;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd8d1;
+  background: #D7C2CB;
   border-radius: 20px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a89d;
+  background: #A77D8E;
 }
 
 
@@ -953,7 +955,7 @@ tbody tr:hover {
    ========================================================= */
 
 ::selection {
-  background: rgba(8, 116, 71, 0.18);
+  background: rgba(113, 50, 71, 0.18);
 }
 
 
@@ -964,8 +966,10 @@ tbody tr:hover {
 .bnr-page {
   width: 100%;
   min-height: 100vh;
-  background: #f7f8f3;
+
+  background: #F8F5F6;
   color: var(--text);
+
   overflow-x: hidden;
 
   display: flex;
@@ -983,9 +987,9 @@ tbody tr:hover {
   background:
     linear-gradient(
       135deg,
-      #075b3a 0%,
-      #087447 55%,
-      #06452e 100%
+      #512232 0%,
+      #713247 55%,
+      #3F1928 100%
     );
 
   border-bottom: 3px solid var(--secondary);
@@ -999,7 +1003,6 @@ tbody tr:hover {
   max-width: 1180px;
 
   margin: 0 auto;
-
   padding: 18px 24px;
 }
 
@@ -1049,6 +1052,7 @@ tbody tr:hover {
 .bnr-container {
   width: 100%;
   max-width: 1180px;
+
   margin: 0 auto;
   padding: 28px 24px 35px;
 
@@ -1077,7 +1081,7 @@ tbody tr:hover {
   transform: translateY(-1px);
 
   box-shadow:
-    0 5px 12px rgba(0, 0, 0, 0.10);
+    0 5px 12px rgba(63, 25, 40, 0.10);
 }
 
 
@@ -1088,9 +1092,9 @@ tbody tr:hover {
 .bnr-form-wrapper {
   width: 100%;
 
-  background: #ffffff;
+  background: #FFFFFF;
 
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--border);
   border-top: 4px solid var(--secondary);
 
   border-radius: 10px;
@@ -1098,7 +1102,7 @@ tbody tr:hover {
   overflow: hidden;
 
   box-shadow:
-    0 4px 18px rgba(15, 23, 42, 0.07);
+    0 4px 18px rgba(63, 25, 40, 0.07);
 }
 
 
@@ -1113,7 +1117,7 @@ tbody tr:hover {
 .bnr-title-section h1 {
   font-family: var(--font-tamil);
 
-  color: #000000;
+  color: #512232;
 
   font-size: 24px;
   font-weight: 700;
@@ -1124,7 +1128,7 @@ tbody tr:hover {
 .bnr-title-section h2 {
   font-family: var(--font-main);
 
-  color: #000000;
+  color: #352B30;
 
   font-size: 18px;
   font-weight: 700;
@@ -1152,13 +1156,11 @@ tbody tr:hover {
 
 .bnr-field {
   width: 100%;
-
   margin-bottom: 22px;
 }
 
 .bnr-field label {
   width: 100%;
-
   margin-bottom: 8px;
 
   color: var(--text-dark);
@@ -1166,9 +1168,7 @@ tbody tr:hover {
   font-family: var(--font-tamil);
 
   font-size: 15px;
-
   font-weight: 700;
-
   line-height: 1.7;
 }
 
@@ -1190,20 +1190,18 @@ tbody tr:hover {
 .bnr-field label .label-tamil {
   font-family: var(--font-tamil);
 
-  color: #173b2a;
+  color: #512232;
 
   font-size: 15px;
-
   font-weight: 700;
 }
 
 .bnr-field label .label-english {
   font-family: var(--font-main);
 
-  color: #4e6258;
+  color: #75636B;
 
   font-size: 13px;
-
   font-weight: 500;
 
   line-height: 1.55;
@@ -1213,10 +1211,8 @@ tbody tr:hover {
 .bnr-field select,
 .bnr-field textarea {
   font-size: 14px;
-
   min-height: 45px;
-
-  background: #ffffff;
+  background: #FFFFFF;
 }
 
 .bnr-field input[type="date"] {
@@ -1237,11 +1233,11 @@ tbody tr:hover {
   background:
     linear-gradient(
       180deg,
-      #fbfdfb 0%,
-      #f6faf7 100%
+      #FCF8FA 0%,
+      #F5EDEF 100%
     );
 
-  border: 1px solid #dbe6df;
+  border: 1px solid #E2D5DA;
 
   border-left: 4px solid var(--primary);
 
@@ -1256,7 +1252,6 @@ tbody tr:hover {
   font-family: var(--font-main);
 
   font-size: 18px;
-
   font-weight: 700;
 }
 
@@ -1275,7 +1270,6 @@ tbody tr:hover {
 
 .office-grid .bnr-field label {
   font-family: var(--font-tamil);
-
   font-size: 14px;
 }
 
@@ -1290,9 +1284,9 @@ tbody tr:hover {
 
   padding: 22px;
 
-  background: #ffffff;
+  background: #FFFFFF;
 
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--border);
 
   border-left: 4px solid var(--secondary);
 
@@ -1323,7 +1317,6 @@ tbody tr:hover {
 
 .upload-area {
   width: 100%;
-
   min-height: 150px;
 
   display: flex;
@@ -1333,7 +1326,6 @@ tbody tr:hover {
   justify-content: center;
 
   gap: 6px;
-
   padding: 25px;
 
   text-align: center;
@@ -1342,7 +1334,7 @@ tbody tr:hover {
 
   border-radius: 10px;
 
-  background: #fbfcf8;
+  background: #FCF8FA;
 
   cursor: pointer;
 
@@ -1353,7 +1345,7 @@ tbody tr:hover {
 }
 
 .upload-area:hover {
-  background: #f5f9f3;
+  background: #F5EDEF;
 
   border-color: var(--secondary-dark);
 
@@ -1362,7 +1354,6 @@ tbody tr:hover {
 
 .upload-arrow {
   font-size: 32px;
-
   line-height: 1;
 
   margin-bottom: 4px;
@@ -1370,11 +1361,11 @@ tbody tr:hover {
 
 .upload-area strong {
   font-size: 14px;
+  color: var(--primary-dark);
 }
 
 .upload-area span {
   color: var(--text-secondary);
-
   font-size: 12px;
 }
 
@@ -1388,7 +1379,6 @@ tbody tr:hover {
   flex-direction: column;
 
   gap: 8px;
-
   margin-top: 14px;
 }
 
@@ -1399,12 +1389,11 @@ tbody tr:hover {
   justify-content: space-between;
 
   gap: 12px;
-
   padding: 10px 12px;
 
-  background: #f6faf7;
+  background: #F8F2F5;
 
-  border: 1px solid #dce8e1;
+  border: 1px solid #E2D5DA;
 
   border-radius: 7px;
 
@@ -1415,9 +1404,7 @@ tbody tr:hover {
   min-width: 0;
 
   overflow: hidden;
-
   text-overflow: ellipsis;
-
   white-space: nowrap;
 }
 
@@ -1426,19 +1413,18 @@ tbody tr:hover {
 
   padding: 5px 10px;
 
-  color: #991b1b;
+  color: #991B1B;
 
-  background: #fee2e2;
+  background: #FEE2E2;
 
   border-radius: 5px;
 
   font-size: 12px;
-
   font-weight: 600;
 }
 
 .selected-file button:hover {
-  background: #fecaca;
+  background: #FECACA;
 }
 
 
@@ -1453,12 +1439,11 @@ tbody tr:hover {
   align-items: center;
 
   gap: 12px;
-
   margin-top: 30px;
 
   padding-top: 22px;
 
-  border-top: 1px solid #e4e9e6;
+  border-top: 1px solid #E2D5DA;
 }
 
 .save-button,
@@ -1472,7 +1457,6 @@ tbody tr:hover {
   font-family: var(--font-main);
 
   font-size: 14px;
-
   font-weight: 700;
 
   cursor: pointer;
@@ -1488,18 +1472,36 @@ tbody tr:hover {
   transform: translateY(-1px);
 
   box-shadow:
-    0 5px 12px rgba(0, 0, 0, 0.10);
+    0 5px 12px rgba(63, 25, 40, 0.10);
 }
 
 .save-button:disabled,
 .submit-button:disabled {
   opacity: 0.65;
-
   cursor: not-allowed;
 
   transform: none;
-
   box-shadow: none;
+}
+
+.save-button {
+  background: #F1E9ED;
+  color: #512232;
+  border: 1px solid #D7C2CB;
+}
+
+.save-button:hover:not(:disabled) {
+  background: #E8DCE2;
+}
+
+.submit-button {
+  background: var(--primary);
+  color: #FFFFFF;
+  border: 1px solid var(--primary);
+}
+
+.submit-button:hover:not(:disabled) {
+  background: var(--primary-dark);
 }
 
 
@@ -1518,7 +1520,6 @@ tbody tr:hover {
   gap: 15px;
 
   margin-top: 30px;
-
   padding: 18px 22px;
 
   background: var(--primary-dark);
@@ -1527,8 +1528,7 @@ tbody tr:hover {
 
   border-radius: 8px;
 
-  color: #ffffff;
-
+  color: #FFFFFF;
   font-size: 12px;
 }
 
@@ -1559,9 +1559,9 @@ tbody tr:hover {
   background:
     linear-gradient(
       135deg,
-      #f4f8f5 0%,
-      #eaf4ee 50%,
-      #f8faf8 100%
+      #F8F5F6 0%,
+      #F1E5EA 50%,
+      #FCF8FA 100%
     );
 }
 
@@ -1571,6 +1571,7 @@ tbody tr:hover {
    ========================================================= */
 
 @media (max-width: 1024px) {
+
   .grid-4 {
     grid-template-columns:
       repeat(2, minmax(0, 1fr));
@@ -1602,6 +1603,7 @@ tbody tr:hover {
    ========================================================= */
 
 @media (max-width: 768px) {
+
   html {
     font-size: 15px;
   }
@@ -1659,9 +1661,7 @@ tbody tr:hover {
 
   .bnr-header-inner {
     flex-wrap: wrap;
-
     gap: 14px;
-
     padding: 15px;
   }
 
@@ -1702,8 +1702,7 @@ tbody tr:hover {
   }
 
   .bnr-title-section {
-    padding:
-      20px 16px 15px !important;
+    padding: 20px 16px 15px !important;
   }
 
   .bnr-title-section h1 {
@@ -1715,8 +1714,7 @@ tbody tr:hover {
   }
 
   .bnr-form {
-    padding:
-      8px 16px 22px;
+    padding: 8px 16px 22px;
   }
 
   .bnr-field label .label-tamil {
@@ -1741,7 +1739,6 @@ tbody tr:hover {
 
   .bnr-submit-area {
     flex-direction: column-reverse;
-
     align-items: stretch;
   }
 
@@ -1752,9 +1749,7 @@ tbody tr:hover {
 
   .bnr-footer {
     flex-direction: column;
-
     align-items: center;
-
     text-align: center;
   }
 
@@ -1769,6 +1764,7 @@ tbody tr:hover {
    ========================================================= */
 
 @media (max-width: 480px) {
+
   .page-container {
     padding: 12px;
   }
@@ -1790,13 +1786,11 @@ tbody tr:hover {
 
   .bnr-header-inner {
     justify-content: center;
-
     text-align: center;
   }
 
   .bnr-header-text {
     width: 100%;
-
     text-align: center;
   }
 
@@ -1808,7 +1802,6 @@ tbody tr:hover {
 
   .bnr-office-tamil {
     font-size: 16px;
-
     line-height: 1.6;
   }
 
@@ -1825,8 +1818,7 @@ tbody tr:hover {
   }
 
   .bnr-container {
-    padding:
-      12px 8px 20px;
+    padding: 12px 8px 20px;
   }
 
   .bnr-form-wrapper {
@@ -1842,8 +1834,7 @@ tbody tr:hover {
   }
 
   .bnr-form {
-    padding:
-      5px 12px 18px;
+    padding: 5px 12px 18px;
   }
 
   .bnr-field {
@@ -1861,7 +1852,6 @@ tbody tr:hover {
   .bnr-field input,
   .bnr-field select {
     min-height: 42px;
-
     font-size: 13px;
   }
 
@@ -1875,13 +1865,11 @@ tbody tr:hover {
 
   .upload-area {
     min-height: 125px;
-
     padding: 18px;
   }
 
   .selected-file {
     align-items: flex-start;
-
     flex-direction: column;
   }
 
@@ -1891,12 +1879,13 @@ tbody tr:hover {
 
   .bnr-footer {
     padding: 15px 12px;
-
     font-size: 11px;
   }
 }
+
+
 /* =========================================================
-   SHARED GOVERNMENT HEADER
+   45. SHARED GOVERNMENT HEADER
    ========================================================= */
 
 .bnr-header {
@@ -1918,7 +1907,7 @@ tbody tr:hover {
 
 
 /* =========================================================
-   TABLET
+   46. TABLET HEADER
    ========================================================= */
 
 @media (max-width: 850px) {
@@ -1931,7 +1920,7 @@ tbody tr:hover {
 
 
 /* =========================================================
-   MOBILE
+   47. MOBILE HEADER
    ========================================================= */
 
 @media (max-width: 600px) {

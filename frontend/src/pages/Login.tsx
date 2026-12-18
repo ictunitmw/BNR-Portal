@@ -36,13 +36,6 @@ const Login: React.FC = () => {
 
             if (!data.session) {
                 throw new Error("Login session could not be created.");
-                const { data: functionData, error: functionError } =
-    await supabase.functions.invoke("registrations", {
-        method: "GET",
-    });
-
-console.log("BNR Function Response:", functionData);
-console.log("BNR Function Error:", functionError);
             }
 
             // Keep the email available for the existing Dashboard display.
@@ -50,6 +43,7 @@ console.log("BNR Function Error:", functionError);
 
             // Supabase automatically saves the authentication session.
             navigate("/dashboard", { replace: true });
+
         } catch (err) {
             console.error("Login error:", err);
             setError(
@@ -68,7 +62,7 @@ console.log("BNR Function Error:", functionError);
                 justifyContent: "center",
                 alignItems: "center",
                 background:
-                    "linear-gradient(135deg, #075B3A 0%, #087447 50%, #06452E 100%)",
+                    "linear-gradient(135deg, #542337 0%, #713247 50%, #3F1B29 100%)",
                 padding: "20px",
                 boxSizing: "border-box",
             }}
@@ -94,7 +88,7 @@ console.log("BNR Function Error:", functionError);
                     <h1
                         style={{
                             margin: "0 0 10px 0",
-                            color: "#075B3A",
+                            color: "#713247",
                             fontSize: "26px",
                             fontWeight: 700,
                         }}
@@ -219,7 +213,7 @@ console.log("BNR Function Error:", functionError);
                             padding: "13px",
                             border: "none",
                             borderRadius: "6px",
-                            backgroundColor: loading ? "#6b8f7e" : "#075B3A",
+                            backgroundColor: loading ? "#B98798" : "#713247",
                             color: "#ffffff",
                             fontSize: "16px",
                             fontWeight: 600,

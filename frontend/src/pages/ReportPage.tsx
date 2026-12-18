@@ -226,7 +226,7 @@ function buildPdfTable(rows: Registration[]): Content {
       { text: r.business_name || "-" },
       {
         text: r.registration_no || "-",
-        color: "#075B3A",
+        color: "#713247",
         bold: true,
         alignment: "center",
       },
@@ -510,7 +510,7 @@ export default function ReportsPage() {
           reportTitle: {
             fontSize: 16,
             bold: true,
-            color: "#075B3A",
+            color: "#713247",
             alignment: "center",
             margin: [0, 0, 0, 6],
           },
@@ -528,7 +528,7 @@ export default function ReportsPage() {
           sectionHeading: {
             fontSize: 12,
             bold: true,
-            color: "#075B3A",
+            color: "#713247",
             margin: [0, 0, 0, 6],
           },
           emptyNote: {
@@ -541,7 +541,7 @@ export default function ReportsPage() {
             bold: true,
             fontSize: 9,
             color: "#FFFFFF",
-            fillColor: "#075B3A",
+            fillColor: "#713247",
             alignment: "center",
             margin: [2, 4, 2, 4],
           },
@@ -573,7 +573,7 @@ export default function ReportsPage() {
         className="reports-header no-print"
         style={{
           background:
-            "linear-gradient(135deg, #075B3A 0%, #087447 55%, #06452E 100%)",
+  "linear-gradient(135deg, #542337 0%, #713247 55%, #3F1B29 100%)",
           borderBottom: "3px solid #C9A227",
           padding: "18px 25px",
         }}
@@ -664,7 +664,7 @@ export default function ReportsPage() {
               }}
               style={{
                 backgroundColor: "#ffffff",
-                color: "#075B3A",
+                color: "#713247",
                 border: "1px solid #C9A227",
                 borderRadius: "6px",
                 padding: "7px 16px",
@@ -749,7 +749,7 @@ export default function ReportsPage() {
       <main style={mainStyle}>
         <div ref={reportRef} className="report-print-area" style={reportAreaStyle}>
           <div style={{ textAlign: "center", marginBottom: "20px" }}>
-            <div style={{ fontSize: "20px", fontWeight: 700, color: "#075B3A" }}>
+            <div style={{ fontSize: "20px", fontWeight: 700, color: "#713247" }}>
               Business Name Registration – Report
             </div>
             <div style={{ fontSize: "14px", color: "#444", marginTop: "4px" }}>
@@ -779,7 +779,7 @@ export default function ReportsPage() {
                       style={{
                         fontSize: "26px",
                         fontWeight: 700,
-                        color: "#075B3A",
+                        color: "#713247",
                       }}
                     >
                       {registrationsByQuarter[q].length}
@@ -960,7 +960,7 @@ function RegistrationTable({ items }: { items: Registration[] }) {
                 style={{
                   ...tdStyle,
                   textAlign: "center",
-                  color: "#075B3A",
+                  color: "#713247",
                   fontWeight: 600,
                 }}
               >
@@ -983,7 +983,7 @@ function RegistrationTable({ items }: { items: Registration[] }) {
 
 const pageStyle: CSSProperties = {
   minHeight: "100vh",
-  background: "#F7F8F3",
+  background: "#e9d2db",
   fontFamily: "Arial, Helvetica, sans-serif",
   display: "flex",
   flexDirection: "column",
@@ -1011,9 +1011,9 @@ const actionBarStyle: CSSProperties = {
   justifyContent: "center",
   gap: "10px",
   flexWrap: "wrap",
-  background: "#FFFFFF",
-  borderBottom: "1px solid #DDD",
-  boxShadow: "0 2px 6px rgba(0,0,0,0.05)",
+  background: "#e9d2db",
+  
+  
 };
 
 const baseButtonStyle: CSSProperties = {
@@ -1028,13 +1028,13 @@ const baseButtonStyle: CSSProperties = {
 
 const secondaryButtonStyle: CSSProperties = {
   ...baseButtonStyle,
-  background: "#7B1E1E",
+  background: "#713247",
   color: "#FFFFFF",
 };
 
 const pdfButtonStyle: CSSProperties = {
   ...baseButtonStyle,
-  background: "#7B1E1E",
+  background: "#542337",
   color: "#FFFFFF",
 };
 
@@ -1060,7 +1060,7 @@ const filterGroupStyle: CSSProperties = {
 const filterLabelStyle: CSSProperties = {
   fontSize: "12px",
   fontWeight: 700,
-  color: "#075B3A",
+  color: "#713247",
 };
 
 const filterInputStyle: CSSProperties = {
@@ -1108,7 +1108,7 @@ const summaryCardStyle: CSSProperties = {
 
 const sectionHeadingStyle: CSSProperties = {
   margin: "0 0 10px 0",
-  color: "#075B3A",
+  color: "#713247",
   fontSize: "16px",
   fontWeight: 700,
   borderBottom: "2px solid #C9A227",
@@ -1123,12 +1123,12 @@ const tableStyle: CSSProperties = {
 };
 
 const thStyle: CSSProperties = {
-  background: "#075B3A",
-  color: "#D4AF37",
+  background: "#713247",
+  color: "#FFFFFF",
   padding: "9px 8px",
   textAlign: "center",
   fontWeight: 700,
-  border: "1px solid #054A30",
+  border: "1px solid #542337",
   fontSize: "12px",
 };
 
@@ -1167,7 +1167,7 @@ const errorStyle: CSSProperties = {
 };
 
 const screenFooterStyle: CSSProperties = {
-  background: "linear-gradient(135deg, #075B3A, #06452E)",
+  background: "linear-gradient(135deg, #542337 0%, #3F1B29 100%)",
   borderTop: "3px solid #C9A227",
   color: "#FFFFFF",
   textAlign: "center",

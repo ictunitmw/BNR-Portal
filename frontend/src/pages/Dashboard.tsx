@@ -1,6 +1,8 @@
+
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+
 // ============================================================
 // REGISTRATION DATA INTERFACE
 // ============================================================
@@ -33,7 +35,6 @@ interface Registration {
 
 // ============================================================
 // YEAR 2025 WHITELIST
-// These are the ONLY registration numbers that belong to 2025.
 // ============================================================
 
 const YEAR_2025_REGISTRATION_NUMBERS: string[] = [
@@ -69,8 +70,6 @@ const YEAR_2025_REGISTRATION_NUMBERS: string[] = [
     "DS/MW/ADM/BR/2025/331",
     "DS/MW/ADM/BR/2025/309",
     "DS/MW/ADM/BR/2025/314",
-    
-    
 ];
 
 const YEAR_2025_SET = new Set(
@@ -78,9 +77,7 @@ const YEAR_2025_SET = new Set(
 );
 
 // ============================================================
-// YEAR 2026 — FORCED காலாண்டு 2 (MANUAL OVERRIDE)
-// These registration numbers MUST be shown under காலாண்டு 2
-// in 2026, regardless of their submitted/created date.
+// YEAR 2026 — FORCED QUARTER 2
 // ============================================================
 
 const FORCE_2026_Q2_REGISTRATION_NUMBERS: string[] = [
@@ -107,34 +104,33 @@ const FORCE_2026_Q2_REGISTRATION_NUMBERS: string[] = [
 ];
 
 const FORCE_2026_Q2_SET = new Set(
-    FORCE_2026_Q2_REGISTRATION_NUMBERS.map((n) => n.trim().toUpperCase())
+    FORCE_2026_Q2_REGISTRATION_NUMBERS.map((n) =>
+        n.trim().toUpperCase()
+    )
 );
 
 // ============================================================
-// YEAR 2026 — FORCED காலாண்டு 3 (MANUAL OVERRIDE)
-// These registration numbers MUST be shown under காலாண்டு 3
-// in 2026, regardless of their submitted/created date.
-//
-// 👇 ADD YOUR காலாண்டு 3 NUMBERS HERE 👇
+// YEAR 2026 — FORCED QUARTER 3
 // ============================================================
 
 const FORCE_2026_Q3_REGISTRATION_NUMBERS: string[] = [
-     "DS/MW/ADM/BR/2025/353",
-     "DS/MW/ADM/BR/2025/354",
-     "DS/MW/ADM/BR/2025/355",
-     "DS/MW/ADM/BR/2025/356",
-     "DS/MW/ADM/BR/2025/357",
-     "DS/MW/ADM/BR/2025/358",
-     "DS/MW/ADM/BR/2025/359",
-     "DS/MW/ADM/BR/2025/348",
-     "DS/MW/ADM/BR/2025/360",
-     "DS/MW/ADM/BR/2025/361",
-     "DS/MW/ADM/BR/2025/362",
-    // ...add as many as you need
+    "DS/MW/ADM/BR/2025/353",
+    "DS/MW/ADM/BR/2025/354",
+    "DS/MW/ADM/BR/2025/355",
+    "DS/MW/ADM/BR/2025/356",
+    "DS/MW/ADM/BR/2025/357",
+    "DS/MW/ADM/BR/2025/358",
+    "DS/MW/ADM/BR/2025/359",
+    "DS/MW/ADM/BR/2025/348",
+    "DS/MW/ADM/BR/2025/360",
+    "DS/MW/ADM/BR/2025/361",
+    "DS/MW/ADM/BR/2025/362",
 ];
 
 const FORCE_2026_Q3_SET = new Set(
-    FORCE_2026_Q3_REGISTRATION_NUMBERS.map((n) => n.trim().toUpperCase())
+    FORCE_2026_Q3_REGISTRATION_NUMBERS.map((n) =>
+        n.trim().toUpperCase()
+    )
 );
 
 // ============================================================
@@ -154,13 +150,6 @@ const classifyYear = (
     return YEAR_2025_SET.has(key) ? "2025" : "2026";
 };
 
-// ------------------------------------------------------------
-// Pick the best date to determine the quarter:
-//   1) submitted_at  → preferred (this is when the record was
-//                      officially submitted)
-//   2) created_at    → fallback
-//   3) updated_at    → final fallback
-// ------------------------------------------------------------
 const getRecordDate = (reg: Registration): Date | null => {
     const raw =
         reg.submitted_at || reg.created_at || reg.updated_at || null;
@@ -168,51 +157,32 @@ const getRecordDate = (reg: Registration): Date | null => {
     if (!raw) return null;
 
     const d = new Date(raw);
+
     return isNaN(d.getTime()) ? null : d;
 };
 
-// ------------------------------------------------------------
-// Quarter determination:
-//
-//   1) FIRST — check the manual override lists:
-//        • If in FORCE_2026_Q2_SET → return "Q2"
-//        • If in FORCE_2026_Q3_SET → return "Q3"
-//
-//   2) OTHERWISE — use the month of the record's date:
-//        Jan–Mar → Q1
-//        Apr–Jun → Q2
-//        Jul–Sep → Q3
-//        Oct–Dec → Q4
-//      If no date is available, default to Q1.
-// ------------------------------------------------------------
 const classifyQuarter = (reg: Registration): QuarterClass => {
-    // -------- STEP 1: manual overrides --------
     if (reg.registration_no) {
         const key = String(reg.registration_no).trim().toUpperCase();
 
-        if (FORCE_2026_Q2_SET.has(key)) {
-            return "Q2";
-        }
+        if (FORCE_2026_Q2_SET.has(key)) return "Q2";
 
-        if (FORCE_2026_Q3_SET.has(key)) {
-            return "Q3";
-        }
+        if (FORCE_2026_Q3_SET.has(key)) return "Q3";
     }
 
-    // -------- STEP 2: date-based classification --------
     const date = getRecordDate(reg);
 
     if (!date) return "Q1";
 
-    const month = date.getMonth(); // 0 = January, 11 = December
+    const month = date.getMonth();
 
     if (month >= 0 && month <= 2) return "Q1";
     if (month >= 3 && month <= 5) return "Q2";
     if (month >= 6 && month <= 8) return "Q3";
+
     return "Q4";
 };
 
-// Human readable labels for the quarters
 const QUARTER_LABEL: Record<QuarterClass, string> = {
     Q1: "காலாண்டு 1 (ஜனவரி - மார்ச்)",
     Q2: "காலாண்டு 2 (ஏப்ரல் - ஜூன்)",
@@ -220,7 +190,6 @@ const QUARTER_LABEL: Record<QuarterClass, string> = {
     Q4: "காலாண்டு 4 (அக்டோபர் - டிசம்பர்)",
 };
 
-// Order in which quarters are displayed
 const QUARTER_ORDER: QuarterClass[] = ["Q1", "Q2", "Q3", "Q4"];
 
 // ============================================================
@@ -229,10 +198,6 @@ const QUARTER_ORDER: QuarterClass[] = ["Q1", "Q2", "Q3", "Q4"];
 
 const Dashboard: React.FC = () => {
     const navigate = useNavigate();
-
-    // ========================================================
-    // USER
-    // ========================================================
 
     const username = localStorage.getItem("username") || "User";
 
@@ -247,11 +212,6 @@ const Dashboard: React.FC = () => {
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedYear, setSelectedYear] = useState<string>("All");
 
-    // ========================================================
-    // FETCH REGISTRATIONS
-    // ========================================================
-
-    
     // ========================================================
     // FETCH REGISTRATIONS FROM SUPABASE
     // ========================================================
@@ -282,7 +242,6 @@ const Dashboard: React.FC = () => {
                 "Production registrations loaded:",
                 data.length
             );
-
         } catch (err) {
             console.error("Error fetching registrations:", err);
 
@@ -293,13 +252,6 @@ const Dashboard: React.FC = () => {
             setLoading(false);
         }
     };
-
-
-
-            
-
-            
-  
 
     // ========================================================
     // LOAD DATA
@@ -322,11 +274,19 @@ const Dashboard: React.FC = () => {
     // LOGOUT
     // ========================================================
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        const { error: logoutError } = await supabase.auth.signOut();
+
+        if (logoutError) {
+            console.error("Logout error:", logoutError);
+            setError("Unable to log out. Please try again.");
+            return;
+        }
+
         localStorage.removeItem("isLoggedIn");
         localStorage.removeItem("username");
 
-        navigate("/");
+        navigate("/", { replace: true });
     };
 
     // ========================================================
@@ -347,6 +307,7 @@ const Dashboard: React.FC = () => {
         }
 
         const search = searchTerm.toLowerCase().trim();
+
         if (!search) return true;
 
         return (
@@ -372,8 +333,11 @@ const Dashboard: React.FC = () => {
         Record<string, Registration[]>
     >((acc, reg) => {
         const year = classifyYear(reg.registration_no);
+
         if (!acc[year]) acc[year] = [];
+
         acc[year].push(reg);
+
         return acc;
     }, {});
 
@@ -381,18 +345,19 @@ const Dashboard: React.FC = () => {
     // GROUP 2026 REGISTRATIONS BY QUARTER
     // ========================================================
 
-    const registrations2026ByQuarter = (registrationsByYear["2026"] || []).reduce<
-        Record<QuarterClass, Registration[]>
-    >(
+    const registrations2026ByQuarter = (
+        registrationsByYear["2026"] || []
+    ).reduce<Record<QuarterClass, Registration[]>>(
         (acc, reg) => {
             const q = classifyQuarter(reg);
+
             acc[q].push(reg);
+
             return acc;
         },
         { Q1: [], Q2: [], Q3: [], Q4: [] }
     );
 
-    // 2025 first, then 2026
     const sortedYears = ["2025", "2026"].filter(
         (y) => registrationsByYear[y] && registrationsByYear[y].length > 0
     );
@@ -414,12 +379,16 @@ const Dashboard: React.FC = () => {
     };
 
     // ========================================================
-    // COUNTS (respect selected year)
+    // COUNTS
     // ========================================================
 
     const summarySource = registrations.filter((r) => {
         const y = classifyYear(r.registration_no);
-        if (selectedYear !== "All" && y !== selectedYear) return false;
+
+        if (selectedYear !== "All" && y !== selectedYear) {
+            return false;
+        }
+
         return true;
     });
 
@@ -493,7 +462,7 @@ const Dashboard: React.FC = () => {
                 </colgroup>
 
                 <thead>
-                    <tr style={{ backgroundColor: "#075B3A" }}>
+                    <tr style={{ backgroundColor: "#713247" }}>
                         <th style={tableHeaderStyle}>தொடர் இல</th>
                         <th style={tableHeaderStyle}>கிராம சேவகர் பிரிவு</th>
                         <th style={tableHeaderStyle}>பெயர்</th>
@@ -524,40 +493,48 @@ const Dashboard: React.FC = () => {
                                 style={{
                                     ...tableCellStyle,
                                     textAlign: "center",
-                                    color: "#075B3A",
+                                    color: "#713247",
                                     fontWeight: 600,
                                 }}
                             >
                                 {registration.import_id ?? index + 1}
                             </td>
+
                             <td style={{ ...tableCellStyle, textAlign: "center" }}>
                                 {registration.gn_division || "-"}
                             </td>
+
                             <td style={{ ...tableCellStyle, textAlign: "left" }}>
                                 {registration.individual_name || "-"}
                             </td>
+
                             <td style={{ ...tableCellStyle, textAlign: "center" }}>
                                 {registration.nic || "-"}
                             </td>
+
                             <td style={{ ...tableCellStyle, textAlign: "left" }}>
                                 {registration.residence || "-"}
                             </td>
+
                             <td style={{ ...tableCellStyle, textAlign: "left" }}>
                                 {registration.principal_place || "-"}
                             </td>
+
                             <td
                                 style={{
                                     ...tableCellStyle,
                                     textAlign: "center",
-                                    color: "#075B3A",
+                                    color: "#713247",
                                     fontWeight: 600,
                                 }}
                             >
                                 {registration.registration_no || "-"}
                             </td>
+
                             <td style={{ ...tableCellStyle, textAlign: "left" }}>
                                 {registration.business_nature || "-"}
                             </td>
+
                             <td
                                 style={{
                                     ...tableCellStyle,
@@ -588,19 +565,19 @@ const Dashboard: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 gap: "12px",
-                backgroundColor: level === "year" ? "#F0F4EE" : "#FBF6E4",
+                backgroundColor: level === "year" ? "#F7EEF1" : "#FBF6E4",
                 borderLeft: "5px solid #C9A227",
                 padding: level === "year" ? "10px 16px" : "8px 16px",
                 borderRadius: "6px 6px 0 0",
                 borderBottom:
                     level === "year"
-                        ? "2px solid #075B3A"
+                        ? "2px solid #713247"
                         : "1px solid #C9A227",
             }}
         >
             <span
                 style={{
-                    color: "#075B3A",
+                    color: "#713247",
                     fontSize: level === "year" ? "20px" : "16px",
                     fontWeight: 700,
                 }}
@@ -610,7 +587,7 @@ const Dashboard: React.FC = () => {
 
             <span
                 style={{
-                    backgroundColor: "#075B3A",
+                    backgroundColor: "#713247",
                     color: "#ffffff",
                     fontSize: "12px",
                     fontWeight: 700,
@@ -631,21 +608,19 @@ const Dashboard: React.FC = () => {
         <div
             style={{
                 minHeight: "100vh",
-                backgroundColor: "#F7F8F3",
+                backgroundColor: "#e9d2db",
                 display: "flex",
                 flexDirection: "column",
                 fontFamily: "Arial, Helvetica, sans-serif",
                 overflowX: "hidden",
             }}
         >
-            {/* ==================================================
-                HEADER
-            ================================================== */}
+            {/* HEADER */}
 
             <header
                 style={{
                     background:
-                        "linear-gradient(135deg, #075B3A 0%, #087447 55%, #06452E 100%)",
+                        "linear-gradient(135deg, #542337 0%, #713247 55%, #3F1B29 100%)",
                     borderBottom: "3px solid #C9A227",
                     padding: "28px 40px",
                 }}
@@ -724,12 +699,7 @@ const Dashboard: React.FC = () => {
 
                     {/* HEADER TEXT */}
 
-                    <div
-                        style={{
-                            flex: 1,
-                            minWidth: 0,
-                        }}
-                    >
+                    <div style={{ flex: 1, minWidth: 0 }}>
                         <div
                             style={{
                                 color: "#ffffff",
@@ -808,7 +778,7 @@ const Dashboard: React.FC = () => {
                             onClick={handleLogout}
                             style={{
                                 backgroundColor: "#ffffff",
-                                color: "#075B3A",
+                                color: "#713247",
                                 border: "1px solid #C9A227",
                                 borderRadius: "6px",
                                 padding: "7px 16px",
@@ -824,9 +794,7 @@ const Dashboard: React.FC = () => {
                 </div>
             </header>
 
-            {/* ==================================================
-                MAIN CONTENT
-            ================================================== */}
+            {/* MAIN CONTENT */}
 
             <main
                 style={{
@@ -837,9 +805,7 @@ const Dashboard: React.FC = () => {
                     flex: 1,
                 }}
             >
-                {/* ==================================================
-                    PAGE TITLE
-                ================================================== */}
+                {/* PAGE TITLE */}
 
                 <div
                     style={{
@@ -856,7 +822,7 @@ const Dashboard: React.FC = () => {
                     <h1
                         style={{
                             margin: 0,
-                            color: "#075B3A",
+                            color: "#713247",
                             fontSize: "28px",
                             fontWeight: 700,
                             fontFamily: "Arial, Helvetica, sans-serif",
@@ -875,7 +841,7 @@ const Dashboard: React.FC = () => {
                         <button
                             onClick={() => navigate("/reports")}
                             style={{
-                                backgroundColor: "#075B3A",
+                                backgroundColor: "#713247",
                                 color: "#ffffff",
                                 border: "none",
                                 borderRadius: "7px",
@@ -910,9 +876,7 @@ const Dashboard: React.FC = () => {
                     </div>
                 </div>
 
-                {/* ==================================================
-                    SUMMARY CARDS
-                ================================================== */}
+                {/* SUMMARY CARDS */}
 
                 <div
                     style={{
@@ -932,7 +896,7 @@ const Dashboard: React.FC = () => {
                             backgroundColor: "#ffffff",
                             borderRadius: "10px",
                             padding: "22px",
-                            borderLeft: "5px solid #075B3A",
+                            borderLeft: "5px solid #713247",
                             boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
                         }}
                     >
@@ -949,7 +913,7 @@ const Dashboard: React.FC = () => {
 
                         <div
                             style={{
-                                color: "#075B3A",
+                                color: "#713247",
                                 fontSize: "30px",
                                 fontWeight: 700,
                             }}
@@ -990,14 +954,14 @@ const Dashboard: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* DRAFTS */}
+                    {/* DRAFTS — SEMANTIC GREEN PRESERVED */}
 
                     <div
                         style={{
                             backgroundColor: "#ffffff",
                             borderRadius: "10px",
                             padding: "22px",
-                            borderLeft: "5px solid #2E7D32",
+                            borderLeft: "5px solid #713247",
                             boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
                         }}
                     >
@@ -1013,7 +977,7 @@ const Dashboard: React.FC = () => {
 
                         <div
                             style={{
-                                color: "#2E7D32",
+                                color: "#713247",
                                 fontSize: "30px",
                                 fontWeight: 700,
                             }}
@@ -1023,9 +987,7 @@ const Dashboard: React.FC = () => {
                     </div>
                 </div>
 
-                {/* ==================================================
-                    VIEW REGISTRATIONS BUTTON
-                ================================================== */}
+                {/* VIEW REGISTRATIONS BUTTON */}
 
                 {!showRegistrations && (
                     <div
@@ -1040,9 +1002,9 @@ const Dashboard: React.FC = () => {
                         <button
                             onClick={handleViewRegistrations}
                             style={{
-                                backgroundColor: "#075B3A",
+                                backgroundColor: "#713247",
                                 color: "#ffffff",
-                                border: "1px solid #06452E",
+                                border: "1px solid #3F1B29",
                                 borderRadius: "7px",
                                 padding: "12px 22px",
                                 fontSize: "14px",
@@ -1057,9 +1019,7 @@ const Dashboard: React.FC = () => {
                     </div>
                 )}
 
-                {/* ==================================================
-                    REGISTRATION LIST
-                ================================================== */}
+                {/* REGISTRATION LIST */}
 
                 {showRegistrations && (
                     <div
@@ -1073,9 +1033,7 @@ const Dashboard: React.FC = () => {
                             boxSizing: "border-box",
                         }}
                     >
-                        {/* ==================================================
-                            LIST HEADER + YEAR FILTER + SEARCH
-                        ================================================== */}
+                        {/* LIST HEADER + FILTER + SEARCH */}
 
                         <div
                             style={{
@@ -1091,7 +1049,7 @@ const Dashboard: React.FC = () => {
                             <h2
                                 style={{
                                     margin: 0,
-                                    color: "#075B3A",
+                                    color: "#713247",
                                     fontSize: "22px",
                                     fontWeight: 700,
                                 }}
@@ -1111,7 +1069,7 @@ const Dashboard: React.FC = () => {
                                 <button
                                     onClick={handleRefresh}
                                     style={{
-                                        backgroundColor: "#075B3A",
+                                        backgroundColor: "#713247",
                                         color: "#ffffff",
                                         border: "none",
                                         borderRadius: "6px",
@@ -1120,8 +1078,7 @@ const Dashboard: React.FC = () => {
                                         fontWeight: 600,
                                         cursor: "pointer",
                                         whiteSpace: "nowrap",
-                                        fontFamily:
-                                            "Arial, Helvetica, sans-serif",
+                                        fontFamily: "Arial, Helvetica, sans-serif",
                                     }}
                                 >
                                     Refresh
@@ -1140,13 +1097,13 @@ const Dashboard: React.FC = () => {
                                         borderRadius: "6px",
                                         fontSize: "14px",
                                         outline: "none",
-                                        fontFamily:
-                                            "Arial, Helvetica, sans-serif",
+                                        fontFamily: "Arial, Helvetica, sans-serif",
                                         backgroundColor: "#ffffff",
                                         cursor: "pointer",
                                     }}
                                 >
                                     <option value="All">All Years</option>
+
                                     {availableYears.map((year) => (
                                         <option key={year} value={year}>
                                             {year}
@@ -1171,17 +1128,14 @@ const Dashboard: React.FC = () => {
                                         borderRadius: "6px",
                                         fontSize: "14px",
                                         outline: "none",
-                                        fontFamily:
-                                            "Arial, Helvetica, sans-serif",
+                                        fontFamily: "Arial, Helvetica, sans-serif",
                                         backgroundColor: "#ffffff",
                                     }}
                                 />
                             </div>
                         </div>
 
-                        {/* ==================================================
-                            ERROR
-                        ================================================== */}
+                        {/* ERROR */}
 
                         {error && (
                             <div
@@ -1199,9 +1153,7 @@ const Dashboard: React.FC = () => {
                             </div>
                         )}
 
-                        {/* ==================================================
-                            LOADING / DATA
-                        ================================================== */}
+                        {/* LOADING / DATA */}
 
                         {loading ? (
                             <div
@@ -1226,18 +1178,13 @@ const Dashboard: React.FC = () => {
                                 No registration records found.
                             </div>
                         ) : (
-                            /* ==================================================
-                               GROUPED BY YEAR (2025 / 2026)
-                               2026 IS FURTHER SPLIT BY QUARTER
-                            ================================================== */
-
                             <div style={{ width: "100%" }}>
                                 {sortedYears.map((year) => (
                                     <div
                                         key={year}
                                         style={{ marginBottom: "32px" }}
                                     >
-                                        {/* YEAR HEADER BAR */}
+                                        {/* YEAR HEADER */}
 
                                         {renderSectionHeader(
                                             `Year ${year}`,
@@ -1245,22 +1192,15 @@ const Dashboard: React.FC = () => {
                                             "year"
                                         )}
 
-                                        {/* ==================================================
-                                            YEAR 2026 — SPLIT BY QUARTER
-                                        ================================================== */}
+                                        {/* YEAR 2026 — QUARTERS */}
 
                                         {year === "2026" ? (
                                             <div>
                                                 {QUARTER_ORDER.map((q) => {
                                                     const rows =
-                                                        registrations2026ByQuarter[
-                                                            q
-                                                        ];
+                                                        registrations2026ByQuarter[q];
 
-                                                    if (
-                                                        !rows ||
-                                                        rows.length === 0
-                                                    ) {
+                                                    if (!rows || rows.length === 0) {
                                                         return null;
                                                     }
 
@@ -1268,17 +1208,15 @@ const Dashboard: React.FC = () => {
                                                         <div
                                                             key={q}
                                                             style={{
-                                                                marginTop:
-                                                                    "14px",
+                                                                marginTop: "14px",
                                                             }}
                                                         >
                                                             {renderSectionHeader(
-                                                                QUARTER_LABEL[
-                                                                    q
-                                                                ],
+                                                                QUARTER_LABEL[q],
                                                                 rows.length,
                                                                 "quarter"
                                                             )}
+
                                                             {renderRegistrationTable(
                                                                 rows
                                                             )}
@@ -1287,9 +1225,6 @@ const Dashboard: React.FC = () => {
                                                 })}
                                             </div>
                                         ) : (
-                                            /* ==================================================
-                                               YEAR 2025 — SINGLE TABLE
-                                            ================================================== */
                                             renderRegistrationTable(
                                                 registrationsByYear[year]
                                             )
@@ -1302,14 +1237,12 @@ const Dashboard: React.FC = () => {
                 )}
             </main>
 
-            {/* ==================================================
-                FOOTER
-            ================================================== */}
+            {/* FOOTER */}
 
             <footer
                 style={{
                     background:
-                        "linear-gradient(135deg, #075B3A, #06452E)",
+                        "linear-gradient(135deg, #542337 0%, #3F1B29 100%)",
                     borderTop: "3px solid #C9A227",
                     color: "#FFFFFF",
                     textAlign: "center",

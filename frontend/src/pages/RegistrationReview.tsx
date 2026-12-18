@@ -7,12 +7,12 @@ import {
 
 import { useNavigate, useParams } from "react-router-dom";
 import jsPDF from "jspdf";
-
+import { supabase } from "../lib/supabase";
 // ============================================================
 // API
 // ============================================================
 
-const API_URL = "http://localhost:5000/api/registrations";
+
 
 // ============================================================
 // REGISTRATION INTERFACE
@@ -265,20 +265,24 @@ function RegistrationReview() {
         setLoading(true);
         setError("");
 
-        const response = await fetch(
-          `${API_URL}/${id}`
-        );
+        const { data: result, error: functionError } =
+  await supabase.functions.invoke("registrations", {
+    method: "POST",
+    body: {
+      action: "get_one",
+      id: id,
+    },
+  });
 
-        if (!response.ok) {
-          throw new Error(
-            `Unable to load registration. Server returned ${response.status}.`
-          );
-        }
+if (functionError) {
+  throw new Error(functionError.message);
+}
 
-        const result = await response.json();
+if (result?.error) {
+  throw new Error(result.error);
+}
 
-        const data: Registration =
-          result?.registration ?? result;
+const data: Registration = result?.registration ?? result;
 
         if (!data || !data.id) {
           throw new Error(
@@ -366,24 +370,22 @@ function RegistrationReview() {
     try {
       setSubmitting(true);
 
-      const response = await fetch(
-        `${API_URL}/${id}/submit`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      const { data: result, error: functionError } =
+  await supabase.functions.invoke("registrations", {
+    method: "POST",
+    body: {
+      action: "submit",
+      id: id,
+    },
+  });
 
-      const result = await response.json();
+if (functionError) {
+  throw new Error(functionError.message);
+}
 
-      if (!response.ok) {
-        throw new Error(
-          result?.message ||
-            "Unable to submit registration."
-        );
-      }
+if (result?.error) {
+  throw new Error(result.error);
+}
 
       alert(
         "Registration submitted successfully."
@@ -724,7 +726,7 @@ function RegistrationReview() {
         className="bnr-header"
         style={{
           background:
-            "linear-gradient(135deg, #075B3A 0%, #087447 55%, #06452E 100%)",
+  "linear-gradient(135deg, #542337 0%, #713247 55%, #3F1B29 100%)",
 
           borderBottom:
             "3px solid #C9A227",
@@ -2265,7 +2267,7 @@ function RegistrationReview() {
 
 const pageStyle: CSSProperties = {
   minHeight: "100vh",
-  background: "#F7F8F3",
+  background: "#e9d2db",
   fontFamily:
     "Arial, Helvetica, sans-serif",
 };
@@ -2289,7 +2291,7 @@ const messageCardStyle: CSSProperties = {
 
 const loadingSpinnerStyle: CSSProperties = {
   fontSize: "18px",
-  color: "#075B3A",
+  color: "#713247",
   fontWeight: 600,
 };
 
@@ -2316,10 +2318,8 @@ const actionBarStyle: CSSProperties = {
   justifyContent: "center",
   gap: "10px",
   flexWrap: "wrap",
-  background: "#FFFFFF",
-  borderBottom: "1px solid #DDD",
-  boxShadow:
-    "0 2px 6px rgba(0,0,0,0.05)",
+  background: "#e9d2db",
+  
 };
 
 const baseButtonStyle: CSSProperties = {
@@ -2335,7 +2335,7 @@ const baseButtonStyle: CSSProperties = {
 
 const primaryButtonStyle: CSSProperties = {
   ...baseButtonStyle,
-  background: "#075B3A",
+  background: "#713247",
   color: "#FFFFFF",
 };
 
@@ -2354,13 +2354,13 @@ const editButtonStyle: CSSProperties = {
 
 const pdfButtonStyle: CSSProperties = {
   ...baseButtonStyle,
-  background: "#7B1E1E",
+  background: "#542337",
   color: "#FFFFFF",
 };
 
 const confirmButtonStyle: CSSProperties = {
   ...baseButtonStyle,
-  background: "#075B3A",
+  background: "#713247",
   color: "#FFFFFF",
 };
 
@@ -2368,7 +2368,7 @@ const submittedBadgeStyle: CSSProperties = {
   padding: "10px 17px",
   borderRadius: "6px",
   background: "#E6F4EA",
-  color: "#075B3A",
+  color: "#2E7D32",
   border: "1px solid #75B798",
   fontWeight: 700,
   fontSize: "14px",
@@ -2385,7 +2385,7 @@ const reviewTitleContainerStyle: CSSProperties = {
 
 const reviewTitleStyle: CSSProperties = {
   margin: 0,
-  color: "#075B3A",
+  color: "#713247",
   fontSize: "25px",
 };
 
@@ -2420,11 +2420,10 @@ const certificateDatePickerContainerStyle: CSSProperties = {
 };
 
 const certificateDateLabelStyle: CSSProperties = {
-  fontFamily:
-    "Arial, Helvetica, sans-serif",
+  fontFamily: "Arial, Helvetica, sans-serif",
   fontSize: "14px",
   fontWeight: 700,
-  color: "#075B3A",
+  color: "#542337",
   textAlign: "center",
 };
 
@@ -2944,19 +2943,11 @@ const copyToStyle: CSSProperties = {
 
 const screenFooterStyle: CSSProperties = {
   background:
-    "linear-gradient(135deg, #075B3A, #06452E)",
-
-  borderTop:
-    "3px solid #C9A227",
-
-  color:
-    "#FFFFFF",
-
-  textAlign:
-    "center",
-
-  padding:
-    "22px 20px",
+    "linear-gradient(135deg, #542337, #3F1B29)",
+  borderTop: "3px solid #C9A227",
+  color: "#FFFFFF",
+  textAlign: "center",
+  padding: "22px 20px",
 };
 
 const footerLogoRowStyle: CSSProperties = {
