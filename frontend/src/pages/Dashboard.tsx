@@ -839,6 +839,23 @@ const Dashboard: React.FC = () => {
                         }}
                     >
                         <button
+    onClick={() => navigate("/document-checklist")}
+    style={{
+        backgroundColor: "#ffffff",
+        color: "#713247",
+        border: "2px solid #C9A227",
+        borderRadius: "7px",
+        padding: "14px 24px",
+        fontSize: "16px",
+        fontWeight: 700,
+        cursor: "pointer",
+        boxShadow: "0 3px 8px rgba(0,0,0,0.15)",
+        fontFamily: "Arial, Helvetica, sans-serif",
+    }}
+>
+    Document Checklist & SMS
+</button>
+                        <button
                             onClick={() => navigate("/reports")}
                             style={{
                                 backgroundColor: "#713247",

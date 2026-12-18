@@ -11,6 +11,7 @@ import {
 import type { Session } from "@supabase/supabase-js";
 
 import { supabase } from "./lib/supabase";
+import DocumentChecklist from "./pages/DocumentChecklist.tsx";
 
 // ============================================================
 // PAGES
@@ -272,6 +273,10 @@ function App() {
           path="*"
           element={<Navigate to="/" replace />}
         />
+        <Route
+        path="/document-checklist"
+        element={<DocumentChecklist />}
+    />
 
       </Routes>
     </BrowserRouter>
