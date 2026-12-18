@@ -15,17 +15,7 @@ interface Draft {
   updated_at: string;
 }
 
-async function parseJsonSafe(response: Response) {
-  const text = await response.text();
 
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new Error(
-      `Server returned non-JSON (HTTP ${response.status}). Check that the backend is running.`
-    );
-  }
-}
 
 function Drafts() {
   const [drafts, setDrafts] = useState<Draft[]>([]);
