@@ -139,7 +139,7 @@ const Login: React.FC = () => {
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="Enter your staff email"
+                            placeholder="Enter your email"
                             autoComplete="username"
                             required
                             style={{
