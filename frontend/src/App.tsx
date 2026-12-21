@@ -12,7 +12,7 @@ import type { Session } from "@supabase/supabase-js";
 
 import { supabase } from "./lib/supabase";
 import DocumentChecklist from "./pages/DocumentChecklist.tsx";
-
+import SentSMSHistory from "./pages/SentSMSHistory";
 // ============================================================
 // PAGES
 // ============================================================
@@ -140,7 +140,10 @@ function App() {
             LOGIN
             URL: /
             ================================================== */}
-
+<Route
+    path="/sent-sms-history"
+    element={<SentSMSHistory />}
+/>
         <Route
           path="/"
           element={

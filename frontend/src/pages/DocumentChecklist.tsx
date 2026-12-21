@@ -464,6 +464,39 @@ const DocumentChecklist: React.FC = () => {
                     "SMS sending was not confirmed."
                 );
             }
+            // Save SMS history only after gateway confirmation
+const {
+    data: { user },
+} = await supabase.auth.getUser();
+
+const { error: historyError } = await supabase
+    .from("sms_notifications")
+    .insert([
+        {
+            recipient_mobile: normalizedMobile,
+            notification_type: messageType,
+            message_content: smsMessage,
+            delivery_status: "sent",
+            gateway_message_id:
+                data?.message_id ||
+                data?.messageId ||
+                null,
+            sent_by: user?.id ?? null,
+        },
+    ]);
+
+if (historyError) {
+    console.error(
+        "SMS history saving error:",
+        historyError
+    );
+
+    setSuccess(
+        "SMS was sent successfully, but the history record could not be saved."
+    );
+
+    return;
+}
 
             setSuccess(
                 "SMS successfully sent to the applicant."
@@ -629,6 +662,32 @@ const DocumentChecklist: React.FC = () => {
                     </div>
                 </div>
             </header>
+            
+            <div
+    style={{
+        display: "flex",
+        justifyContent: "flex-end",
+        padding: "15px 25px 0",
+    }}
+>
+    <button
+        type="button"
+        onClick={() => navigate("/sent-sms-history")}
+        style={{
+            backgroundColor: "#713247",
+            color: "#FFFFFF",
+            border: "none",
+            padding: "11px 18px",
+            borderRadius: "6px",
+            cursor: "pointer",
+            fontSize: "14px",
+            fontWeight: "bold",
+        }}
+    >
+        View Sent Messages
+    </button>
+    
+</div>
 
             <div style={containerStyle}>
 
