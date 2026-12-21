@@ -1,11 +1,6 @@
-
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-
-// =====================================================
-// DOCUMENT TYPE
-// =====================================================
 
 interface RequiredDocument {
     id: string;
@@ -13,66 +8,64 @@ interface RequiredDocument {
     english: string;
 }
 
-// =====================================================
-// REQUIRED DOCUMENTS
-// =====================================================
+type MessageType =
+    | "missing_documents"
+    | "certificate_ready"
+    | "custom";
 
 const REQUIRED_DOCUMENTS: RequiredDocument[] = [
     {
-        id: "request_letter",
-        tamil: "கிராம உத்தியோகத்தரால் உறுதிப்படுத்தப்பட்ட கோரிக்கை கடிதம்.",
-        english: "Request letter certified by the Grama Niladhari.",
-    },
-    {
         id: "application_form",
-        tamil: "சரியாக பூரணப்படுத்தப்பட்ட விண்ணப்பப் படிவம் (Companies B19).",
-        english: "Duly completed application form (Companies B19).",
+        tamil: "பூரணமாக பூர்த்தி செய்யப்பட்ட விண்ணப்பப் படிவம்",
+        english: "Duly completed application form",
     },
     {
         id: "nic_copy",
-        tamil: "வியாபார உரிமையாளரின் தேசிய அடையாள அட்டையின் உறுதிப்படுத்தப்பட்ட பிரதி.",
-        english: "Certified copy of the business owner's National Identity Card.",
+        tamil: "வியாபார உரிமையாளரின்/உரிமையாளர்களின் தேசிய அடையாள அட்டையின் உறுதிப்படுத்தப்பட்ட பிரதி",
+        english: "Certified copy of the National Identity Card of the business owner(s)",
     },
     {
-        id: "land_deed",
-        tamil: "வியாபார நிறுவனம் அமைந்துள்ள காணியின் உறுதிப்படுத்தப்பட்ட உறுதியின் போட்டோப் பிரதி.",
-        english: "Certified photocopy of the deed of the land where the business is located.",
-    },
-    {
-        id: "lease_agreement",
-        tamil: "குத்தகை / வாடகை அடிப்படையில் பெற்றதாயின் சட்டரீதியான குத்தகை உடன்படிக்கை / வாடகை ஒப்பந்தத்தின் உறுதிப்படுத்தப்பட்ட பிரதி.",
-        english: "Certified copy of the legal lease or rental agreement, if the premises are rented or leased.",
-    },
-    {
-        id: "local_authority_license",
-        tamil: "உள்ளூராட்சி சபையிடமிருந்து பெற்ற வருடாந்த அனுமதிப்பத்திரம்.",
-        english: "Annual licence obtained from the Local Authority.",
-    },
-    {
-        id: "department_approval",
-        tamil: "விசேட வியாபார முயற்சியாயின் தொடர்புடைய திணைக்கள அனுமதி.",
-        english: "Relevant departmental approval for special business activities, if applicable.",
+        id: "request_letter",
+        tamil: "கிராம உத்தியோகத்தரால் உறுதிப்படுத்தப்பட்ட விண்ணப்பதாரியின் விண்ணப்பக் கடிதம்",
+        english: "Applicant's request letter certified by the Grama Niladhari",
     },
     {
         id: "registration_fee",
-        tamil: "அனுமதிக்கப்பட்ட வியாபார பதிவுக் கட்டணம்.",
-        english: "Prescribed business registration fee.",
+        tamil: "பிரதேச சபையில் பணம் கட்டிய பற்றுச்சீட்டு",
+        english: "Payment receipt for the fee paid to the Pradeshiya Sabha",
+    },
+    {
+        id: "land_deed",
+        tamil: "வியாபாரம் நடத்தப்படும் காணி உறுதியின் உறுதிப்படுத்தப்பட்ட போட்டோப் பிரதி",
+        english: "Certified photocopy of the land deed of the premises where the business is conducted",
+    },
+    {
+        id: "lease_agreement",
+        tamil: "வியாபாரம் நடத்தப்படும் காணி தங்களுக்குரியது இல்லை எனின் காணி உறுதியின் போட்டோ பிரதியுடன் காணி உரிமையாளரின் சம்மதக் கடிதம் (வாடகை ஒப்பந்தம் / குத்தகை உடன்படிக்கை)",
+        english: "If the business premises do not belong to the applicant, a photocopy of the land deed together with the land owner's consent letter (rental agreement / lease agreement)",
+    },
+    {
+        id: "department_approval",
+        tamil: "விசேட வியாபார முயற்சியாயின் தொடர்புடைய திணைக்கள அனுமதி (உணவு தொடர்பான வியாபார பதிவாக இருப்பின் சுகாதார வைத்திய அதிகாரியின் மருத்துவ அறிக்கை)",
+        english: "Relevant departmental approval for special business activities (for food-related business registrations, a medical report from the Medical Officer of Health)",
+    },
+    {
+        id: "local_authority_license",
+        tamil: "வியாபார பெயர்ப்பலகையின் புகைப்படம்",
+        english: "Photograph of the business nameboard",
     },
 ];
 
-// =====================================================
-// MOBILE NUMBER VALIDATION
-// =====================================================
-
-const normalizeMobileNumber = (value: string): string | null => {
+// Convert Sri Lankan mobile numbers to international format
+const normalizeMobileNumber = (
+    value: string
+): string | null => {
     const digits = value.replace(/\D/g, "");
 
-    // Example: 0771234567
     if (/^07\d{8}$/.test(digits)) {
         return "+94" + digits.substring(1);
     }
 
-    // Example: 94771234567
     if (/^947\d{8}$/.test(digits)) {
         return "+" + digits;
     }
@@ -80,51 +73,134 @@ const normalizeMobileNumber = (value: string): string | null => {
     return null;
 };
 
-// =====================================================
-// MAIN COMPONENT
-// =====================================================
-
 const DocumentChecklist: React.FC = () => {
     const navigate = useNavigate();
 
-    // Selected missing documents
+    const [messageType, setMessageType] =
+        useState<MessageType>("missing_documents");
+
     const [missingDocumentIds, setMissingDocumentIds] =
         useState<string[]>([]);
 
-    // Applicant mobile number
     const [mobileNumber, setMobileNumber] = useState("");
 
-    // Status
+    const [customMessage, setCustomMessage] = useState("");
+
+    const [smsMessage, setSmsMessage] = useState("");
+
     const [error, setError] = useState("");
+
     const [success, setSuccess] = useState("");
+
     const [loading, setLoading] = useState(false);
+
     const [copied, setCopied] = useState(false);
 
-    // SMS gateway is not purchased/configured yet.
-    // Enable only after the Mobitel Edge Function is configured and tested.
+    // Change to true only after configuring the Mobitel SMS gateway.
     const MOBITEL_SMS_ENABLED = false;
 
-    // =================================================
-    // SELECT / DESELECT MISSING DOCUMENTS
-    // =================================================
+    // --------------------------------------------------
+    // STYLES
+    // --------------------------------------------------
+
+    const pageStyle: React.CSSProperties = {
+        minHeight: "100vh",
+    background: "#e9d2db",
+    padding: "0",
+    margin: "0",
+    width: "100%",
+    fontFamily: "Arial, sans-serif",
+    boxSizing: "border-box",
+    };
+
+    const containerStyle: React.CSSProperties = {
+        maxWidth: "1000px",
+        margin: "0 auto",
+        backgroundColor: "#FFFFFF",
+        borderRadius: "12px",
+        padding: "25px",
+        boxShadow: "0 3px 12px rgba(0,0,0,0.08)",
+    };
+
+    const headingStyle: React.CSSProperties = {
+        color: "#713247",
+        fontSize: "23px",
+        fontWeight: "bold",
+        marginBottom: "8px",
+    };
+
+    const sectionStyle: React.CSSProperties = {
+        border: "1px solid #E5D4DB",
+        borderRadius: "9px",
+        padding: "18px",
+        marginTop: "20px",
+        backgroundColor: "#FFFFFF",
+    };
+
+    const sectionTitleStyle: React.CSSProperties = {
+        color: "#713247",
+        fontSize: "17px",
+        fontWeight: "bold",
+        marginBottom: "15px",
+    };
+
+    const inputStyle: React.CSSProperties = {
+        width: "100%",
+        padding: "11px 12px",
+        border: "1px solid #CDB9C1",
+        borderRadius: "6px",
+        fontSize: "14px",
+        boxSizing: "border-box",
+        outlineColor: "#713247",
+    };
+
+    const primaryButtonStyle: React.CSSProperties = {
+        backgroundColor: "#713247",
+        color: "#FFFFFF",
+        border: "none",
+        padding: "11px 20px",
+        borderRadius: "6px",
+        cursor: "pointer",
+        fontSize: "14px",
+        fontWeight: "bold",
+    };
+
+    const secondaryButtonStyle: React.CSSProperties = {
+        backgroundColor: "#FFFFFF",
+        color: "#713247",
+        border: "1px solid #713247",
+        padding: "9px 15px",
+        borderRadius: "6px",
+        cursor: "pointer",
+        fontSize: "13px",
+        fontWeight: "bold",
+    };
+
+    // Smaller radio button style
+    const radioStyle: React.CSSProperties = {
+        width: "14px",
+        height: "14px",
+        marginTop: "3px",
+        flexShrink: 0,
+        accentColor: "#713247",
+        cursor: "pointer",
+    };
+
+    // --------------------------------------------------
+    // DOCUMENT SELECTION
+    // --------------------------------------------------
 
     const handleDocumentChange = (documentId: string) => {
-        setMissingDocumentIds((previous) => {
-            if (previous.includes(documentId)) {
-                return previous.filter((id) => id !== documentId);
-            }
-
-            return [...previous, documentId];
-        });
+        setMissingDocumentIds((previous) =>
+            previous.includes(documentId)
+                ? previous.filter((id) => id !== documentId)
+                : [...previous, documentId]
+        );
 
         setError("");
         setSuccess("");
         setCopied(false);
     };
-
-    // =================================================
-    // SELECT ALL / CLEAR ALL
-    // =================================================
 
     const handleSelectAll = () => {
         setMissingDocumentIds(
@@ -133,17 +209,16 @@ const DocumentChecklist: React.FC = () => {
 
         setError("");
         setSuccess("");
+        setCopied(false);
     };
 
     const handleClearAll = () => {
         setMissingDocumentIds([]);
+
         setError("");
         setSuccess("");
+        setCopied(false);
     };
-
-    // =================================================
-    // SELECTED DOCUMENTS
-    // =================================================
 
     const selectedMissingDocuments = useMemo(
         () =>
@@ -153,11 +228,11 @@ const DocumentChecklist: React.FC = () => {
         [missingDocumentIds]
     );
 
-    // =================================================
-    // BILINGUAL SMS MESSAGE
-    // =================================================
+    // --------------------------------------------------
+    // MISSING DOCUMENT MESSAGE
+    // --------------------------------------------------
 
-    const smsMessage = useMemo(() => {
+    const missingDocumentsMessage = useMemo(() => {
         if (selectedMissingDocuments.length === 0) {
             return "";
         }
@@ -180,8 +255,8 @@ const DocumentChecklist: React.FC = () => {
             `மதிப்பிற்குரிய விண்ணப்பதாரருக்கு,\n\n` +
             `உங்கள் வியாபாரப் பெயர் பதிவுக்கான விண்ணப்பத்திற்கு பின்வரும் ஆவணங்கள் சமர்ப்பிக்கப்பட வேண்டியுள்ளது:\n\n` +
             `${tamilList}\n\n` +
-            `எனவே, மேற்குறிப்பிட்ட ஆவணங்களை மண்முனை மேற்கு பிரதேச செயலகத்தின் நிர்வாகக் கிளையில் (Admin Branch) சமர்ப்பிக்கவும்.\n\n` +
-            `------------------------------\n\n` +
+            `எனவே, மேற்குறிப்பிட்ட ஆவணங்களை மண்முனை மேற்கு பிரதேச செயலகத்தின் நிர்வாகக் கிளையில் சமர்ப்பிக்கவும்.\n\n` +
+            `--------------------------------\n\n` +
             `Dear Applicant,\n\n` +
             `The following documents are required for your Business Name Registration application:\n\n` +
             `${englishList}\n\n` +
@@ -190,21 +265,106 @@ const DocumentChecklist: React.FC = () => {
         );
     }, [selectedMissingDocuments]);
 
-    // =================================================
+    // --------------------------------------------------
+    // CERTIFICATE READY MESSAGE
+    // --------------------------------------------------
+
+    const certificateReadyMessage =
+        `மதிப்பிற்குரிய விண்ணப்பதாரருக்கு,\n\n` +
+        `தங்களின் வியாபாரப் பெயர் பதிவுச் சான்றிதழ் தயாராக உள்ளது என்பதை மகிழ்ச்சியுடன் அறியத்தருகின்றோம்.\n\n` +
+        `தயவுசெய்து மண்முனை மேற்கு பிரதேச செயலகத்தின் நிர்வாகக் கிளைக்கு வருகை தந்து தங்களின் வியாபாரப் பெயர் பதிவுச் சான்றிதழைப் பெற்றுக்கொள்ளவும்.\n\n` +
+        `நன்றி.\n\n` +
+        `--------------------------------\n\n` +
+        `Dear Applicant,\n\n` +
+        `We are pleased to inform you that your Business Registration Certificate is ready.\n\n` +
+        `You may now collect your certificate from the Admin Branch at Manmunai West Divisional Secretariat.\n\n` +
+        `Thank you.`;
+
+    // --------------------------------------------------
+    // GENERATE MESSAGE
+    // --------------------------------------------------
+
+    const generatedMessage = useMemo(() => {
+        switch (messageType) {
+            case "missing_documents":
+                return missingDocumentsMessage;
+
+            case "certificate_ready":
+                return certificateReadyMessage;
+
+            case "custom":
+                return customMessage;
+
+            default:
+                return "";
+        }
+    }, [
+        messageType,
+        missingDocumentsMessage,
+        customMessage,
+    ]);
+
+    useEffect(() => {
+        setSmsMessage(generatedMessage);
+        setCopied(false);
+        setError("");
+        setSuccess("");
+    }, [generatedMessage]);
+
+    // --------------------------------------------------
+    // CHANGE MESSAGE TYPE
+    // --------------------------------------------------
+
+    const handleMessageTypeChange = (
+        type: MessageType
+    ) => {
+        setMessageType(type);
+        setError("");
+        setSuccess("");
+        setCopied(false);
+    };
+
+    // --------------------------------------------------
     // COPY SMS
-    // =================================================
+    // --------------------------------------------------
 
     const handleCopySMS = async () => {
-        if (!smsMessage) {
-            setError("Please select at least one missing document.");
-            return;
-        }
+        setError("");
+        setSuccess("");
 
-        const normalizedMobile = normalizeMobileNumber(mobileNumber);
+        const normalizedMobile =
+            normalizeMobileNumber(mobileNumber);
 
         if (!normalizedMobile) {
             setError(
-                "Please enter a valid Sri Lankan mobile number. Example: 0771234567."
+                "Please enter a valid mobile number. Example: 0771234567."
+            );
+            return;
+        }
+
+        if (!smsMessage.trim()) {
+            setError(
+                "Please prepare a message before copying."
+            );
+            return;
+        }
+
+        if (
+            messageType === "missing_documents" &&
+            missingDocumentIds.length === 0
+        ) {
+            setError(
+                "Please select at least one missing document."
+            );
+            return;
+        }
+
+        if (
+            messageType === "custom" &&
+            !customMessage.trim()
+        ) {
+            setError(
+                "Please enter your custom message."
             );
             return;
         }
@@ -213,39 +373,64 @@ const DocumentChecklist: React.FC = () => {
             await navigator.clipboard.writeText(smsMessage);
 
             setCopied(true);
-            setSuccess("Bilingual SMS message copied successfully.");
-            setError("");
+
+            setSuccess(
+                "Message copied successfully. You can now paste it into your SMS application."
+            );
         } catch (err) {
             console.error(err);
-            setError("Unable to copy SMS message.");
+            setError("Unable to copy the message.");
         }
     };
 
-    // =================================================
+    // --------------------------------------------------
     // SEND SMS THROUGH MOBITEL
-    // =================================================
+    // --------------------------------------------------
 
     const handleSendSMS = async () => {
         setError("");
         setSuccess("");
 
-        const normalizedMobile = normalizeMobileNumber(mobileNumber);
+        const normalizedMobile =
+            normalizeMobileNumber(mobileNumber);
 
         if (!normalizedMobile) {
             setError(
-                "Please enter a valid Sri Lankan mobile number. Example: 0771234567."
+                "Please enter a valid mobile number. Example: 0771234567."
             );
             return;
         }
 
-        if (missingDocumentIds.length === 0) {
-            setError("Please select the missing documents.");
+        if (!smsMessage.trim()) {
+            setError(
+                "Please prepare a message before sending."
+            );
+            return;
+        }
+
+        if (
+            messageType === "missing_documents" &&
+            missingDocumentIds.length === 0
+        ) {
+            setError(
+                "Please select the missing documents."
+            );
+            return;
+        }
+
+        if (
+            messageType === "custom" &&
+            !customMessage.trim()
+        ) {
+            setError(
+                "Please enter your custom message."
+            );
             return;
         }
 
         if (!MOBITEL_SMS_ENABLED) {
             setError(
-                "Mobitel SMS gateway is not configured yet. Please use Copy SMS Message until the office purchases and configures the service."
+                "SMS gateway is not configured yet."
             );
             return;
         }
@@ -253,17 +438,21 @@ const DocumentChecklist: React.FC = () => {
         try {
             setLoading(true);
 
-            // This Edge Function must be implemented after
-            // receiving the official Mobitel API documentation.
-
             const { data, error: functionError } =
-                await supabase.functions.invoke("send-mobitel-sms", {
-                    body: {
-                        mobile_number: normalizedMobile,
-                        message: smsMessage,
-                        missing_documents: missingDocumentIds,
-                    },
-                });
+                await supabase.functions.invoke(
+                    "send-mobitel-sms",
+                    {
+                        body: {
+                            mobile_number: normalizedMobile,
+                            message: smsMessage,
+                            message_type: messageType,
+                            missing_documents:
+                                messageType === "missing_documents"
+                                    ? missingDocumentIds
+                                    : [],
+                        },
+                    }
+                );
 
             if (functionError) {
                 throw functionError;
@@ -271,11 +460,15 @@ const DocumentChecklist: React.FC = () => {
 
             if (!data || data.success !== true) {
                 throw new Error(
-                    data?.message || "SMS sending was not confirmed."
+                    data?.message ||
+                    "SMS sending was not confirmed."
                 );
             }
 
-            setSuccess("SMS request successfully processed.");
+            setSuccess(
+                "SMS successfully sent to the applicant."
+            );
+
             setError("");
         } catch (err) {
             console.error("SMS sending error:", err);
@@ -290,551 +483,798 @@ const DocumentChecklist: React.FC = () => {
         }
     };
 
-    // =================================================
-    // STYLES
-    // =================================================
-
-    const primaryButton: React.CSSProperties = {
-        backgroundColor: "#713247",
-        color: "#ffffff",
-        border: "none",
-        borderRadius: "6px",
-        padding: "12px 22px",
-        fontSize: "14px",
-        fontWeight: 700,
-        cursor: "pointer",
-    };
-
-    const secondaryButton: React.CSSProperties = {
-        backgroundColor: "#ffffff",
-        color: "#713247",
-        border: "1px solid #713247",
-        borderRadius: "6px",
-        padding: "10px 18px",
-        fontSize: "13px",
-        fontWeight: 700,
-        cursor: "pointer",
-    };
-
-    // =================================================
-    // PAGE DESIGN
-    // =================================================
+    // --------------------------------------------------
+    // PAGE UI
+    // --------------------------------------------------
 
     return (
-        <div
-            style={{
-                minHeight: "100vh",
-                backgroundColor: "#F2E8EC",
-                padding: "25px 15px",
-                fontFamily: "Arial, Helvetica, sans-serif",
-                boxSizing: "border-box",
-            }}
-        >
-            <div
-                style={{
-                    maxWidth: "1000px",
-                    margin: "0 auto",
-                }}
-            >
-                {/* HEADER */}
+        <div style={pageStyle}>
 
+            {/* ====================================================
+                TOP HEADER - SAME AS REGISTRATION REVIEW
+                ==================================================== */}
+
+            <header
+                className="bnr-header"
+                style={{
+    background:
+        "linear-gradient(135deg, #542337 0%, #713247 55%, #3F1B29 100%)",
+    borderBottom: "3px solid #C9A227",
+    padding: "18px 25px",
+    width: "100%",
+    boxSizing: "border-box",
+}}
+            >
                 <div
+                    className="bnr-header-inner"
                     style={{
-                        backgroundColor: "#713247",
-                        color: "#ffffff",
-                        padding: "25px",
-                        borderRadius: "10px 10px 0 0",
-                        borderBottom: "4px solid #C9A227",
+                        maxWidth: "1200px",
+                        margin: "0 auto",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "22px",
                     }}
                 >
-                    <button
-                        onClick={() => navigate("/dashboard")}
+                    {/* GOVERNMENT LOGO */}
+                    <div
+                        className="bnr-government-logo"
                         style={{
-                            backgroundColor: "#ffffff",
-                            color: "#713247",
-                            border: "none",
-                            borderRadius: "5px",
-                            padding: "9px 15px",
-                            cursor: "pointer",
-                            fontWeight: 700,
-                            marginBottom: "15px",
+                            width: "82px",
+                            height: "82px",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            backgroundColor: "#FFFFFF",
+                            borderRadius: "50%",
+                            border: "2px solid #C9A227",
+                            overflow: "hidden",
+                            flexShrink: 0,
                         }}
                     >
-                        ← Back to Dashboard
-                    </button>
+                        <img
+                            src="/images/government-logo.png"
+                            alt="Government of Sri Lanka"
+                            style={{
+                                width: "72px",
+                                height: "72px",
+                                objectFit: "contain",
+                            }}
+                            onError={(event) => {
+                                event.currentTarget.style.display = "none";
+                            }}
+                        />
+                    </div>
 
-                    <h1
+                    {/* MANMUNAI WEST OFFICE LOGO */}
+                    <div
+                        className="bnr-office-logo"
                         style={{
-                            margin: "5px 0",
-                            fontSize: "25px",
+                            width: "82px",
+                            height: "82px",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            backgroundColor: "#FFFFFF",
+                            borderRadius: "50%",
+                            border: "2px solid #C9A227",
+                            overflow: "hidden",
+                            flexShrink: 0,
                         }}
                     >
-                        ஆவண சரிபார்ப்பு மற்றும் குறுஞ்செய்தி அறிவித்தல்
-                    </h1>
+                        <img
+                            src="/images/office_logo.jpg"
+                            alt="Manmunai West Divisional Secretariat"
+                            style={{
+                                width: "100%",
+                                height: "100%",
+                                objectFit: "contain",
+                                objectPosition: "center",
+                                borderRadius: "50%",
+                                display: "block",
+                                transform: "scale(2.1)",
+                            }}
+                            onError={(event) => {
+                                event.currentTarget.style.display = "none";
+                            }}
+                        />
+                    </div>
 
-                    <h2
-                        style={{
-                            margin: "8px 0",
-                            fontSize: "19px",
-                            fontWeight: 500,
-                        }}
+                    {/* HEADER TEXT */}
+                    <div
+                        className="bnr-header-text"
+                        style={{ flex: 1 }}
                     >
-                        Document Checklist & SMS Notification
-                    </h2>
+                        <div
+                            style={{
+                                color: "#FFFFFF",
+                                fontWeight: 700,
+                                fontSize: "19px",
+                            }}
+                        >
+                            மண்முனை மேற்கு பிரதேச செயலகம்
+                        </div>
 
-                    <p style={{ marginBottom: 0, color: "#F4DDE5" }}>
-                        Manmunai West Divisional Secretariat – Admin Branch
-                    </p>
+                        <div
+                            style={{
+                                color: "#D4AF37",
+                                fontWeight: 700,
+                                fontSize: "16px",
+                                marginTop: "2px",
+                            }}
+                        >
+                            මන්මුනේ බටහිර ප්‍රාදේශීය ලේකම් කාර්යාලය
+                        </div>
+
+                        <div
+                            style={{
+                                color: "#FFFFFF",
+                                fontWeight: 700,
+                                fontSize: "18px",
+                                marginTop: "2px",
+                            }}
+                        >
+                            Manmunai West Divisional Secretariat
+                        </div>
+
+                        <div
+                            style={{
+                                color: "#D4AF37",
+                                marginTop: "5px",
+                                fontWeight: 600,
+                                fontSize: "13px",
+                            }}
+                        >
+                            BUSINESS NAME REGISTRATION · BNR PORTAL
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div style={containerStyle}>
+
+                <h2 style={headingStyle}>
+                    <center>Document Checklist & SMS Notification</center>
+                </h2>
+
+                <p
+                    style={{
+                        color: "#666",
+                        fontSize: "14px",
+                        marginTop: "5px",
+                    }}
+                >
+                    <center>Select the required SMS notification type</center>
+                </p>
+                <p
+                    style={{
+                        color: "#666",
+                        fontSize: "12px",
+                        marginTop: "5px",
+                    }}
+                >
+                    <center>தேவையான குறுஞ்செய்தி அறிவித்தல் வகையைத் தெரிவுசெய்க</center>
+                </p>
+
+                {/* MOBILE NUMBER */}
+
+                <div style={sectionStyle}>
+                    <h3 style={sectionTitleStyle}>
+                        Applicant Mobile Number
+                    </h3>
+
+                    <input
+                        type="tel"
+                        value={mobileNumber}
+                        onChange={(e) => {
+                            setMobileNumber(e.target.value);
+                            setError("");
+                            setSuccess("");
+                        }}
+                        placeholder=" 0771234567 or +94771234567"
+                        style={inputStyle}
+                    />
+
+                    
                 </div>
 
-                {/* CONTENT */}
+                {/* SELECT SMS TYPE */}
 
-                <div
-                    style={{
-                        backgroundColor: "#ffffff",
-                        padding: "25px",
-                        borderRadius: "0 0 10px 10px",
-                    }}
-                >
-                    {/* ERROR */}
-
-                    {error && (
-                        <div
-                            style={{
-                                backgroundColor: "#FCE8E6",
-                                color: "#A12622",
-                                padding: "13px",
-                                borderRadius: "6px",
-                                marginBottom: "18px",
-                                lineHeight: 1.5,
-                            }}
-                        >
-                            {error}
-                        </div>
-                    )}
-
-                    {/* SUCCESS */}
-
-                    {success && (
-                        <div
-                            style={{
-                                backgroundColor: "#E4F4E8",
-                                color: "#236B35",
-                                padding: "13px",
-                                borderRadius: "6px",
-                                marginBottom: "18px",
-                            }}
-                        >
-                            {success}
-                        </div>
-                    )}
-
-                    {/* DOCUMENT CHECKLIST */}
+                <div style={sectionStyle}>
+                    <h3 style={sectionTitleStyle}>
+                        Select SMS Notification Type
+                    </h3>
 
                     <div
                         style={{
-                            border: "1px solid #e5e5e5",
-                            borderRadius: "8px",
-                            padding: "20px",
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "15px",
                         }}
                     >
-                        <h2
-                            style={{
-                                color: "#713247",
-                                marginTop: 0,
-                            }}
-                        >
-                            1. தேவையான ஆவணங்கள்
-                        </h2>
+                        {/* OPTION 1 */}
 
-                        <h3
+                        <label
                             style={{
-                                color: "#555555",
-                                fontSize: "17px",
-                                marginTop: 0,
+                                display: "flex",
+                                alignItems: "flex-start",
+                                gap: "10px",
+                                cursor: "pointer",
+                                color: "#333",
+                                fontSize: "14px",
                             }}
                         >
-                            Required Documents Checklist
+                            <input
+                                type="radio"
+                                name="messageType"
+                                checked={
+                                    messageType === "missing_documents"
+                                }
+                                onChange={() =>
+                                    handleMessageTypeChange(
+                                        "missing_documents"
+                                    )
+                                }
+                                style={radioStyle}
+                            />
+
+                            <span>
+                                <strong>
+                                    Missing Documents Notification
+                                </strong>
+
+                                <br />
+
+                                <span
+                                    style={{
+                                        color: "#777",
+                                        fontSize: "13px",
+                                    }}
+                                >
+                                    ஆவணங்கள் குறைபாடு தொடர்பான அறிவித்தல்
+                                </span>
+                            </span>
+                        </label>
+
+                        {/* OPTION 2 */}
+
+                        <label
+                            style={{
+                                display: "flex",
+                                alignItems: "flex-start",
+                                gap: "10px",
+                                cursor: "pointer",
+                                color: "#333",
+                                fontSize: "14px",
+                            }}
+                        >
+                            <input
+                                type="radio"
+                                name="messageType"
+                                checked={
+                                    messageType === "certificate_ready"
+                                }
+                                onChange={() =>
+                                    handleMessageTypeChange(
+                                        "certificate_ready"
+                                    )
+                                }
+                                style={radioStyle}
+                            />
+
+                            <span>
+                                <strong>
+                                    Business Registration Certificate Ready
+                                </strong>
+
+                                <br />
+
+                                <span
+                                    style={{
+                                        color: "#777",
+                                        fontSize: "13px",
+                                    }}
+                                >
+                                    வியாபாரப் பெயர் பதிவுச் சான்றிதழ்
+                                    தயாராக உள்ளது
+                                </span>
+                            </span>
+                        </label>
+
+                        {/* OPTION 3 */}
+
+                        <label
+                            style={{
+                                display: "flex",
+                                alignItems: "flex-start",
+                                gap: "10px",
+                                cursor: "pointer",
+                                color: "#333",
+                                fontSize: "14px",
+                            }}
+                        >
+                            <input
+                                type="radio"
+                                name="messageType"
+                                checked={messageType === "custom"}
+                                onChange={() =>
+                                    handleMessageTypeChange("custom")
+                                }
+                                style={radioStyle}
+                            />
+
+                            <span>
+                                <strong>
+                                    Custom SMS Message
+                                </strong>
+
+                                <br />
+
+                                <span
+                                    style={{
+                                        color: "#777",
+                                        fontSize: "13px",
+                                    }}
+                                >
+                                    தனிப்பயன் குறுஞ்செய்தி
+                                </span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                {/* MISSING DOCUMENT CHECKLIST */}
+
+                {messageType === "missing_documents" && (
+                    <div style={sectionStyle}>
+                        <h3 style={sectionTitleStyle}>
+                            Select Missing Documents
                         </h3>
 
-                        <p style={{ color: "#666666", lineHeight: 1.6 }}>
-                            கீழே உள்ள பெட்டிகளில் சமர்ப்பிக்கப்படாத ஆவணங்களைத்
-                            தெரிவுசெய்க.
-                            <br />
-                            Select the documents that have NOT been submitted.
+                        <p
+                            style={{
+                                fontSize: "13px",
+                                color: "#666",
+                                marginTop: "-5px",
+                            }}
+                        >
+                            விண்ணப்பதாரர் சமர்ப்பிக்காத ஆவணங்களை தெரிவுசெய்க
                         </p>
-
-                        {/* SELECT ALL / CLEAR ALL */}
 
                         <div
                             style={{
                                 display: "flex",
                                 gap: "10px",
                                 flexWrap: "wrap",
-                                marginBottom: "18px",
+                                marginBottom: "15px",
                             }}
                         >
                             <button
+                                type="button"
                                 onClick={handleSelectAll}
-                                style={secondaryButton}
+                                style={secondaryButtonStyle}
                             >
-                                Select All Missing
+                                Select All
                             </button>
 
                             <button
+                                type="button"
                                 onClick={handleClearAll}
-                                style={secondaryButton}
+                                style={secondaryButtonStyle}
                             >
-                                Clear Selection
+                                Clear All
                             </button>
                         </div>
-
-                        {/* CHECKBOXES */}
-
-                        {REQUIRED_DOCUMENTS.map((document, index) => {
-                            const checked = missingDocumentIds.includes(
-                                document.id
-                            );
-
-                            return (
-                                <label
-                                    key={document.id}
-                                    style={{
-                                        display: "flex",
-                                        alignItems: "flex-start",
-                                        gap: "13px",
-                                        padding: "15px",
-                                        marginBottom: "10px",
-                                        borderRadius: "7px",
-                                        border: checked
-                                            ? "1px solid #C65B5B"
-                                            : "1px solid #e2e2e2",
-                                        backgroundColor: checked
-                                            ? "#FFF0F0"
-                                            : "#FAFAFA",
-                                        cursor: "pointer",
-                                    }}
-                                >
-                                    <input
-                                        type="checkbox"
-                                        checked={checked}
-                                        onChange={() =>
-                                            handleDocumentChange(document.id)
-                                        }
-                                        style={{
-                                            width: "19px",
-                                            height: "19px",
-                                            marginTop: "3px",
-                                            accentColor: "#A12622",
-                                            flexShrink: 0,
-                                        }}
-                                    />
-
-                                    <div>
-                                        <strong
-                                            style={{
-                                                color: "#713247",
-                                                display: "block",
-                                                lineHeight: 1.6,
-                                            }}
-                                        >
-                                            {index + 1}. {document.tamil}
-                                        </strong>
-
-                                        <span
-                                            style={{
-                                                display: "block",
-                                                color: "#555555",
-                                                fontSize: "14px",
-                                                lineHeight: 1.6,
-                                                marginTop: "5px",
-                                            }}
-                                        >
-                                            {document.english}
-                                        </span>
-
-                                        <span
-                                            style={{
-                                                display: "inline-block",
-                                                marginTop: "7px",
-                                                fontSize: "12px",
-                                                fontWeight: 700,
-                                                color: checked
-                                                    ? "#A12622"
-                                                    : "#236B35",
-                                            }}
-                                        >
-                                            {checked
-                                                ? "MISSING / சமர்ப்பிக்கப்படவில்லை"
-                                                : "NOT SELECTED"}
-                                        </span>
-                                    </div>
-                                </label>
-                            );
-                        })}
-
-                        {/* SUMMARY */}
 
                         <div
                             style={{
                                 display: "flex",
-                                justifyContent: "space-between",
-                                flexWrap: "wrap",
-                                gap: "12px",
-                                backgroundColor: "#F8F3F5",
-                                padding: "15px",
-                                borderRadius: "6px",
-                                marginTop: "18px",
+                                flexDirection: "column",
+                                gap: "13px",
                             }}
                         >
-                            <strong style={{ color: "#713247" }}>
-                                Total documents: {REQUIRED_DOCUMENTS.length}
-                            </strong>
+                            {REQUIRED_DOCUMENTS.map(
+                                (document, index) => (
+                                    <label
+                                        key={document.id}
+                                        style={{
+                                            display: "flex",
+                                            alignItems: "flex-start",
+                                            gap: "10px",
+                                            padding: "12px",
+                                            border: "1px solid #E5D4DB",
+                                            borderRadius: "7px",
+                                            backgroundColor:
+                                                missingDocumentIds.includes(
+                                                    document.id
+                                                )
+                                                    ? "#F9F0F3"
+                                                    : "#FFFFFF",
+                                            cursor: "pointer",
+                                        }}
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={missingDocumentIds.includes(
+                                                document.id
+                                            )}
+                                            onChange={() =>
+                                                handleDocumentChange(
+                                                    document.id
+                                                )
+                                            }
+                                            style={{
+                                                width: "19px",
+                                                height: "19px",
+                                                marginTop: "3px",
+                                                flexShrink: 0,
+                                                accentColor: "#713247",
+                                                cursor: "pointer",
+                                            }}
+                                        />
 
-                            <strong style={{ color: "#A12622" }}>
-                                Missing documents selected:{" "}
-                                {missingDocumentIds.length}
-                            </strong>
+                                        <span
+                                            style={{
+                                                fontSize: "14px",
+                                                color: "#333",
+                                                lineHeight: "1.6",
+                                            }}
+                                        >
+                                            <strong>
+                                                {index + 1}.{" "}
+                                                {document.tamil}
+                                            </strong>
+
+                                            <br />
+
+                                            <span
+                                                style={{
+                                                    color: "#666",
+                                                    fontSize: "13px",
+                                                }}
+                                            >
+                                                {document.english}
+                                            </span>
+                                        </span>
+                                    </label>
+                                )
+                            )}
                         </div>
-                    </div>
-
-                    {/* SMS SECTION */}
-
-                    <div
-                        style={{
-                            border: "1px solid #e5e5e5",
-                            borderRadius: "8px",
-                            padding: "20px",
-                            marginTop: "22px",
-                        }}
-                    >
-                        <h2
-                            style={{
-                                color: "#713247",
-                                marginTop: 0,
-                            }}
-                        >
-                            2. குறுஞ்செய்தி அறிவித்தல்
-                        </h2>
-
-                        <h3
-                            style={{
-                                color: "#555555",
-                                fontSize: "17px",
-                                marginTop: 0,
-                            }}
-                        >
-                            SMS Notification
-                        </h3>
-
-                        {/* MOBILE NUMBER */}
-
-                        <label
-                            style={{
-                                display: "block",
-                                fontWeight: 700,
-                                color: "#333333",
-                                marginBottom: "8px",
-                            }}
-                        >
-                            Applicant Mobile Number / விண்ணப்பதாரரின்
-                            தொலைபேசி இலக்கம்
-                        </label>
-
-                        <input
-                            type="tel"
-                            value={mobileNumber}
-                            onChange={(e) => {
-                                setMobileNumber(e.target.value);
-                                setError("");
-                                setSuccess("");
-                            }}
-                            placeholder="0771234567"
-                            maxLength={15}
-                            style={{
-                                width: "100%",
-                                boxSizing: "border-box",
-                                padding: "13px",
-                                border: "1px solid #cccccc",
-                                borderRadius: "6px",
-                                fontSize: "16px",
-                                outlineColor: "#713247",
-                            }}
-                        />
 
                         <p
                             style={{
-                                color: "#777777",
-                                fontSize: "12px",
-                                marginTop: "7px",
-                            }}
-                        >
-                            Accepted formats: 0771234567 or +94771234567
-                        </p>
-
-                        {mobileNumber.length > 0 && (
-                            <p
-                                style={{
-                                    color: normalizeMobileNumber(mobileNumber)
-                                        ? "#236B35"
-                                        : "#A12622",
-                                    fontSize: "13px",
-                                    fontWeight: 700,
-                                }}
-                            >
-                                {normalizeMobileNumber(mobileNumber)
-                                    ? "Valid Sri Lankan mobile number"
-                                    : "Invalid mobile number"}
-                            </p>
-                        )}
-
-                        {/* SMS GATEWAY NOTICE */}
-
-                        <div
-                            style={{
-                                backgroundColor: "#FFF5DC",
-                                border: "1px solid #E5C76B",
-                                padding: "14px",
-                                borderRadius: "6px",
-                                marginTop: "18px",
-                                lineHeight: 1.6,
-                            }}
-                        >
-                            
-
-                            <p
-                                style={{
-                                    marginBottom: 0,
-                                    color: "#765B12",
-                                }}
-                            >
-                                The SMS gateway has not yet been
-                                 configured.
-                                
-                            </p>
-                        </div>
-
-                        {/* SMS PREVIEW */}
-
-                        <h3
-                            style={{
                                 color: "#713247",
-                                marginTop: "22px",
+                                fontSize: "13px",
+                                fontWeight: "bold",
+                                marginBottom: 0,
                             }}
                         >
-                            SMS Message Preview / குறுஞ்செய்தி முன்னோட்டம்
+                            Selected documents:{" "}
+                            {missingDocumentIds.length}
+                        </p>
+                    </div>
+                )}
+
+                {/* CUSTOM MESSAGE */}
+
+                {messageType === "custom" && (
+                    <div style={sectionStyle}>
+                        <h3 style={sectionTitleStyle}>
+                            Enter Custom SMS Message
                         </h3>
 
-                        {missingDocumentIds.length === 0 ? (
-                            <div
-                                style={{
-                                    padding: "18px",
-                                    backgroundColor: "#F5F5F5",
-                                    borderRadius: "6px",
-                                    color: "#666666",
-                                }}
-                            >
-                                Please select at least one missing document
-                                to generate the SMS message.
-                            </div>
-                        ) : (
-                            <textarea
-                                value={smsMessage}
-                                readOnly
-                                rows={15}
-                                style={{
-                                    width: "100%",
-                                    boxSizing: "border-box",
-                                    padding: "14px",
-                                    border: "1px solid #cccccc",
-                                    borderRadius: "6px",
-                                    fontSize: "14px",
-                                    lineHeight: 1.7,
-                                    resize: "vertical",
-                                    backgroundColor: "#FAFAFA",
-                                }}
-                            />
-                        )}
-
-                        {/* ACTION BUTTONS */}
-
-                        <div
-                            style={{
-                                display: "flex",
-                                flexWrap: "wrap",
-                                gap: "12px",
-                                marginTop: "18px",
+                        <textarea
+                            value={customMessage}
+                            onChange={(e) => {
+                                setCustomMessage(e.target.value);
+                                setError("");
                             }}
-                        >
-                            <button
-                                onClick={handleCopySMS}
-                                disabled={
-                                    missingDocumentIds.length === 0 ||
-                                    !normalizeMobileNumber(mobileNumber)
-                                }
-                                style={{
-                                    ...primaryButton,
-                                    backgroundColor: "#C9A227",
-                                    opacity:
-                                        missingDocumentIds.length > 0 &&
-                                        normalizeMobileNumber(mobileNumber)
-                                            ? 1
-                                            : 0.5,
-                                    cursor:
-                                        missingDocumentIds.length > 0 &&
-                                        normalizeMobileNumber(mobileNumber)
-                                            ? "pointer"
-                                            : "not-allowed",
-                                }}
-                            >
-                                {copied ? "Copied ✓" : "Copy SMS Message"}
-                            </button>
-
-                            <button
-                                onClick={handleSendSMS}
-                                disabled={
-                                    !MOBITEL_SMS_ENABLED ||
-                                    loading ||
-                                    missingDocumentIds.length === 0 ||
-                                    !normalizeMobileNumber(mobileNumber)
-                                }
-                                style={{
-                                    ...primaryButton,
-                                    backgroundColor: "#713247",
-                                    opacity:
-                                        MOBITEL_SMS_ENABLED &&
-                                        missingDocumentIds.length > 0 &&
-                                        normalizeMobileNumber(mobileNumber)
-                                            ? 1
-                                            : 0.5,
-                                    cursor: "not-allowed",
-                                }}
-                            >
-                                {loading
-                                    ? "Sending..."
-                                    : "Send SMS"}
-                            </button>
-                        </div>
+                            placeholder="Enter your message..."
+                            rows={7}
+                            style={{
+                                ...inputStyle,
+                                resize: "vertical",
+                                lineHeight: "1.6",
+                            }}
+                        />
                     </div>
+                )}
 
-                    {/* FOOTER */}
+                {/* SMS PREVIEW */}
+
+                <div style={sectionStyle}>
+                    <h3 style={sectionTitleStyle}>
+                        SMS Message Preview
+                    </h3>
+
+                    <p
+                        style={{
+                            color: "#666",
+                            fontSize: "13px",
+                            marginTop: "-5px",
+                        }}
+                    >
+                        You can edit the message before copying or sending.
+                    </p>
+
+                    <textarea
+                        value={smsMessage}
+                        onChange={(e) => {
+                            setSmsMessage(e.target.value);
+                            setCopied(false);
+                            setError("");
+                            setSuccess("");
+                        }}
+                        rows={16}
+                        placeholder="Your SMS message will appear here..."
+                        style={{
+                            ...inputStyle,
+                            resize: "vertical",
+                            lineHeight: "1.6",
+                            fontSize: "14px",
+                            backgroundColor: "#FAF7F8",
+                        }}
+                    />
+
+                    <p
+                        style={{
+                            textAlign: "right",
+                            color: "#777",
+                            fontSize: "12px",
+                            marginBottom: 0,
+                        }}
+                    >
+                        Characters: {smsMessage.length}
+                    </p>
+                </div>
+
+                {/* ERROR MESSAGE */}
+
+                {error && (
+                    <div
+                        style={{
+                            marginTop: "18px",
+                            padding: "12px",
+                            backgroundColor: "#FDECEC",
+                            color: "#B42318",
+                            border: "1px solid #F5B7B1",
+                            borderRadius: "6px",
+                            fontSize: "13px",
+                        }}
+                    >
+                        {error}
+                    </div>
+                )}
+
+                {/* SUCCESS MESSAGE */}
+
+                {success && (
+                    <div
+                        style={{
+                            marginTop: "18px",
+                            padding: "12px",
+                            backgroundColor: "#EAF7EE",
+                            color: "#247A3D",
+                            border: "1px solid #B7DFC1",
+                            borderRadius: "6px",
+                            fontSize: "13px",
+                        }}
+                    >
+                        {success}
+                    </div>
+                )}
+
+                {/* ACTION BUTTONS */}
+
+                <div
+                    style={{
+                        display: "flex",
+                        gap: "12px",
+                        flexWrap: "wrap",
+                        marginTop: "22px",
+                        justifyContent: "space-between",
+                    }}
+                >
+                    <button
+                        type="button"
+                        onClick={() => navigate(-1)}
+                        style={secondaryButtonStyle}
+                    >
+                        Back
+                    </button>
 
                     <div
                         style={{
-                            textAlign: "center",
-                            color: "#777777",
-                            fontSize: "12px",
-                            marginTop: "25px",
-                            paddingTop: "15px",
-                            borderTop: "1px solid #eeeeee",
+                            display: "flex",
+                            gap: "10px",
+                            flexWrap: "wrap",
                         }}
                     >
-                        Manmunai West Divisional Secretariat
-                        <br />
-                        Business Name Registration Portal
+                        <button
+                            type="button"
+                            onClick={handleCopySMS}
+                            style={secondaryButtonStyle}
+                        >
+                            {copied
+                                ? "Copied!"
+                                : "Copy Message"}
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={handleSendSMS}
+                            disabled={loading}
+                            style={{
+                                ...primaryButtonStyle,
+                                opacity: loading ? 0.6 : 1,
+                                cursor: loading
+                                    ? "not-allowed"
+                                    : "pointer",
+                            }}
+                        >
+                            {loading
+                                ? "Sending..."
+                                : "Send SMS"}
+                        </button>
                     </div>
                 </div>
+
+                {/* GATEWAY STATUS */}
+
+                <div
+                    style={{
+                        marginTop: "20px",
+                        padding: "12px",
+                        backgroundColor: "#FFF8E8",
+                        border: "1px solid #E8D39B",
+                        borderRadius: "6px",
+                        color: "#765A17",
+                        fontSize: "12px",
+                        lineHeight: "1.6",
+                    }}
+                >
+                    <strong>SMS gateway is not configured yet.</strong>
+
+                    
+
+                    
+                </div>
+
             </div>
+
+            {/* ====================================================
+                FOOTER - SAME AS REGISTRATION REVIEW
+                ==================================================== */}
+
+            <footer
+                className="review-screen-footer no-print"
+                style={{
+                    background: "linear-gradient(135deg, #542337, #3F1B29)",
+    borderTop: "3px solid #C9A227",
+    color: "#FFFFFF",
+    textAlign: "center",
+    padding: "22px 20px",
+    width: "100%",
+    boxSizing: "border-box",
+                }}
+            >
+                <div
+                    style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        gap: "18px",
+                        marginBottom: "10px",
+                    }}
+                >
+                    <img
+                        src="/images/government-logo.png"
+                        alt="Government Logo"
+                        style={{
+                            width: "64px",
+                            height: "64px",
+                            objectFit: "contain",
+                            backgroundColor: "#FFFFFF",
+                            border: "3px solid #D4AF37",
+                            borderRadius: "50%",
+                            padding: "6px",
+                            boxSizing: "border-box",
+                        }}
+                    />
+
+                    <img
+                        src="/images/office_logo.jpg"
+                        alt="Office Logo"
+                        style={{
+                            width: "64px",
+                            height: "64px",
+                            objectFit: "cover",
+                            borderRadius: "50%",
+                            border: "3px solid #D4AF37",
+                            boxSizing: "border-box",
+                        }}
+                    />
+                </div>
+
+                <div
+                    style={{
+                        fontSize: "15px",
+                        fontWeight: 700,
+                        marginBottom: "5px",
+                    }}
+                >
+                    Divisional Secretariat - Manmunai West
+                </div>
+
+                <div
+                    style={{
+                        fontSize: "12px",
+                        marginBottom: "4px",
+                    }}
+                >
+                    Developed by{" "}
+                    <span
+                        style={{
+                            color: "#D4AF37",
+                            fontWeight: 700,
+                        }}
+                    >
+                        ICT Unit
+                    </span>
+                </div>
+
+                <div
+                    style={{
+                        fontSize: "11px",
+                        opacity: 0.9,
+                    }}
+                >
+                    © Divisional Secretariat Manmunai West
+                </div>
+            </footer>
+
+                <style>
+                    {`
+                        @media screen and (max-width: 700px) {
+                            .bnr-header {
+                                padding: 14px 12px !important;
+                            }
+
+                            .bnr-header-inner {
+                                flex-wrap: wrap !important;
+                                justify-content: center !important;
+                                gap: 12px !important;
+                            }
+
+                            .bnr-government-logo,
+                            .bnr-office-logo {
+                                width: 62px !important;
+                                height: 62px !important;
+                            }
+
+                            .bnr-header-text {
+                                flex-basis: 100% !important;
+                                text-align: center !important;
+                            }
+
+                            .bnr-header-text div:first-child {
+                                font-size: 17px !important;
+                            }
+
+                            .bnr-header-text div:nth-child(2) {
+                                font-size: 13px !important;
+                            }
+
+                            .bnr-header-text div:nth-child(3) {
+                                font-size: 16px !important;
+                            }
+
+                            .bnr-header-text div:nth-child(4) {
+                                font-size: 11px !important;
+                            }
+                        }
+                    `}
+                </style>
+
         </div>
     );
 };
