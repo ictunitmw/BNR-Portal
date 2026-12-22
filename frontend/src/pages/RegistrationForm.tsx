@@ -214,20 +214,23 @@ export default function RegistrationForm() {
     try {
       setLoadingDraft(true);
 
-      const result = await callRegistrationFunction({
+      const response = await callRegistrationFunction({
   action: "get_one",
   id: registrationId,
 });
 
+      const result = response?.registration ?? response;
+
       const status = String(result.status || "").toUpperCase();
 
-      if (status === "SUBMITTED") {
-        alert(
-          "This registration has already been submitted and cannot be edited."
-        );
-        window.location.href = `/registration/review/${registrationId}`;
-        return;
-      }
+if (status !== "DRAFT") {
+  alert(
+    "This registration has already been submitted. You cannot edit this registration."
+  );
+
+  window.location.replace(`/registration/review/${registrationId}`);
+  return;
+}
 
       setDraftId(String(result.id ?? registrationId));
 
@@ -570,58 +573,20 @@ export default function RegistrationForm() {
   // SAVE DRAFT
   // =========================================================
 
-  async function saveDraft() {
-  try {
-    setSaving(true);
-
-    const payload = createPayload();
-    const isExisting = Boolean(draftId);
-
-    const result = await callRegistrationFunction({
-      action: isExisting
-        ? "update_draft"
-        : "create_draft",
-      ...(isExisting ? { id: draftId } : {}),
-      payload,
-    });
-
-    if (!result.id) {
-      throw new Error("Registration ID was not returned.");
-    }
-
-    setDraftId(String(result.id));
-
-    if (isExisting) {
-      alert(
-        activeForm === "individual"
-          ? "Individual BNR draft updated successfully."
-          : "Partnership BNR draft updated successfully."
-      );
-    } else {
-      alert(
-        activeForm === "individual"
-          ? `Individual BNR draft saved successfully.\n\nDraft ID: ${result.id}`
-          : `Partnership BNR draft saved successfully.\n\nDraft ID: ${result.id}`
-      );
-    }
-  } catch (error) {
-    console.error("Save Draft Error:", error);
-
-    alert(
-      error instanceof Error
-        ? error.message
-        : "Unable to save draft. Please try again."
-    );
-  } finally {
-    setSaving(false);
-  }
-}
+  
 
   // =========================================================
   // SUBMIT REGISTRATION
   // =========================================================
 
-  async function submitRegistration() {
+  // =========================================================
+// SAVE DRAFT AND NAVIGATE TO REGISTRATION REVIEW
+// =========================================================
+
+async function submitRegistration() {
+
+  // STEP 1: VALIDATE FORM
+
   const isValid =
     activeForm === "individual"
       ? validateIndividualForm()
@@ -630,66 +595,83 @@ export default function RegistrationForm() {
   if (!isValid) return;
 
   try {
+
     setSaving(true);
+
+    // STEP 2: CREATE FORM PAYLOAD
 
     const payload = createPayload();
 
     let targetId = draftId;
 
-    // STEP 1: SAVE OR UPDATE DRAFT
+    // STEP 3: SAVE OR UPDATE DRAFT
 
-    if (draftId) {
-      await callRegistrationFunction({
+    if (targetId) {
+
+      // EXISTING DRAFT: UPDATE
+
+      const updateResult = await callRegistrationFunction({
         action: "update_draft",
-        id: draftId,
+        id: targetId,
         payload,
       });
-    } else {
-      const createResult =
-        await callRegistrationFunction({
-          action: "create_draft",
-          payload,
-        });
 
-      if (!createResult.id) {
+      if (updateResult?.id) {
+        targetId = String(updateResult.id);
+      }
+
+    } else {
+
+      // NEW REGISTRATION: CREATE DRAFT
+
+      const createResult = await callRegistrationFunction({
+        action: "create_draft",
+        payload,
+      });
+
+      if (!createResult?.id) {
         throw new Error(
           "Registration ID was not returned by the server."
         );
       }
 
       targetId = String(createResult.id);
-      setDraftId(targetId);
+
     }
+
+    // STEP 4: CHECK REGISTRATION ID
 
     if (!targetId) {
       throw new Error("Registration ID is missing.");
     }
 
-    // STEP 2: SUBMIT REGISTRATION
+    // STEP 5: UPDATE LOCAL DRAFT ID
 
-    await callRegistrationFunction({
-      action: "submit",
-      id: targetId,
-    });
+    setDraftId(targetId);
 
-    // STEP 3: OPEN REVIEW PAGE
+    // STEP 6: NAVIGATE TO REVIEW PAGE
+    // IMPORTANT: DO NOT CALL THE SUBMIT API ACTION HERE.
 
     window.location.href =
       `/registration/review/${targetId}`;
 
   } catch (error) {
+
     console.error(
-      "Submit Registration Review Error:",
+      "Save Registration Error:",
       error
     );
 
     alert(
       error instanceof Error
         ? error.message
-        : "Unable to submit registration."
+        : "Unable to save registration. Please try again."
     );
+
   } finally {
+
     setSaving(false);
+
   }
 }
 
@@ -1404,29 +1386,20 @@ export default function RegistrationForm() {
                     </div>
                   )}
                 </div>
+<div className="bnr-submit-area">
 
-                <div className="bnr-submit-area">
-                  <button
-                    type="button"
-                    onClick={saveDraft}
-                    disabled={saving}
-                    className="draft-button"
-                  >
-                    {saving
-                      ? "Saving..."
-                      : draftId
-                        ? "Update Draft"
-                        : "Save Draft"}
-                  </button>
+  <button
+    type="submit"
+    disabled={saving}
+    className="submit-button"
+  >
+    {saving
+      ? "Saving Registration..."
+      : "Save Request"}
+  </button>
 
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="submit-button"
-                  >
-                    {saving ? "Processing..." : "Submit Request"}
-                  </button>
-                </div>
+</div>
+                
               </form>
             </>
           )}
@@ -1924,29 +1897,18 @@ export default function RegistrationForm() {
                 </div>
 
                 <div className="bnr-submit-area">
-                  <button
-                    type="button"
-                    onClick={saveDraft}
-                    disabled={saving}
-                    className="draft-button"
-                  >
-                    {saving
-                      ? "Saving..."
-                      : draftId
-                        ? "Update Draft"
-                        : "Save Draft"}
-                  </button>
 
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="submit-button"
-                  >
-                    {saving
-                      ? "Processing..."
-                      : "Submit Partnership Registration"}
-                  </button>
-                </div>
+  <button
+    type="submit"
+    disabled={saving}
+    className="submit-button"
+  >
+    {saving
+      ? "Saving Registration..."
+      : "Save Request"}
+  </button>
+
+</div>
               </form>
             </>
           )}
@@ -2305,19 +2267,7 @@ export default function RegistrationForm() {
           border-top: 1px solid #E5D5DB;
         }
 
-        .draft-button {
-          background: #FFFFFF;
-          color: #713247;
-          border: 2px solid #C9A227;
-          border-radius: 7px;
-          padding: 11px 22px;
-          font-weight: 700;
-          cursor: pointer;
-        }
-
-        .draft-button:hover {
-          background: #FFFDF5;
-        }
+        
 
         .submit-button {
           background: #713247;
@@ -2333,11 +2283,10 @@ export default function RegistrationForm() {
           background: #542337;
         }
 
-        .draft-button:disabled,
         .submit-button:disabled {
-          cursor: not-allowed;
-          opacity: 0.65;
-        }
+  cursor: not-allowed;
+  opacity: 0.65;
+}
 
         @media (max-width: 850px) {
           .bnr-header-inner {

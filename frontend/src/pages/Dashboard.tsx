@@ -1033,6 +1033,21 @@ const Dashboard: React.FC = () => {
                         >
                             View Registrations
                         </button>
+                        <button
+  type="button"
+  onClick={() => navigate("/submitted-certificates")}
+  style={{
+    padding: "12px 20px",
+    background: "#075B3A",
+    color: "#ffffff",
+    border: "none",
+    borderRadius: "8px",
+    fontWeight: 600,
+    cursor: "pointer",
+  }}
+>
+  Submitted BR Certificates
+</button>
                     </div>
                 )}
 

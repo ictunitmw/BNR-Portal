@@ -71,6 +71,7 @@ interface Registration {
   created_at?: string | null;
   updated_at?: string | null;
   submitted_at?: string | null;
+  
 }
 
 // ============================================================
@@ -240,6 +241,7 @@ function RegistrationReview() {
 
   const [certificateNumber, setCertificateNumber] =
     useState<string>("");
+    
 
   // ==========================================================
   // பதிவு இலக்கம்  ← NEW STATE
@@ -328,12 +330,15 @@ const data: Registration = result?.registration ?? result;
   // ==========================================================
 
   const handleEdit = () => {
-    if (!id) {
-      return;
-    }
+  if (!id) return;
 
-    navigate(`/registration/edit/${id}`);
-  };
+  if (registration?.status?.toUpperCase() !== "DRAFT") {
+    alert("This registration has already been submitted. Editing is not allowed.");
+    return;
+  }
+
+  navigate(`/registration/edit/${id}`);
+};
 
   // ==========================================================
   // CONFIRM / FINAL SUBMISSION
@@ -983,13 +988,15 @@ if (result?.error) {
           ← Dashboard
         </button>
 
-        <button
-          type="button"
-          onClick={handleEdit}
-          style={editButtonStyle}
-        >
-          ✎ Edit Registration
-        </button>
+        {registration.status?.toUpperCase() === "DRAFT" && (
+  <button
+    type="button"
+    onClick={handleEdit}
+    style={editButtonStyle}
+  >
+    ✎ Edit Registration
+  </button>
+)}
 
         <button
           type="button"

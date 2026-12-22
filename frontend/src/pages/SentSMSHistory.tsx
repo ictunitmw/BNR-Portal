@@ -514,7 +514,7 @@ const SentSMSHistory: React.FC = () => {
                             >
                                 No sent SMS records found.
                                 <br />
-                                அனுப்பப்பட்ட குறுஞ்செய்திகள் எதுவும் இல்லை.
+                                
                             </p>
                         )}
                     </div>

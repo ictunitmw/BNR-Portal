@@ -9,7 +9,7 @@ import {
 } from "react-router-dom";
 
 import type { Session } from "@supabase/supabase-js";
-
+import SubmittedCertificates from "./pages/SubmittedCertificates";
 import { supabase } from "./lib/supabase";
 import DocumentChecklist from "./pages/DocumentChecklist.tsx";
 import SentSMSHistory from "./pages/SentSMSHistory";
@@ -198,6 +198,8 @@ function App() {
           }
         />
 
+        
+
         {/* ==================================================
             CREATE NEW REGISTRATION
             URL: /registration/new
@@ -225,6 +227,14 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+  path="/submitted-certificates"
+  element={
+    <ProtectedRoute session={session} loading={loading}>
+      <SubmittedCertificates />
+    </ProtectedRoute>
+  }
+/>
 
         {/* ==================================================
             REGISTRATION REVIEW
