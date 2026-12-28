@@ -200,19 +200,7 @@ const Dashboard: React.FC = () => {
     const navigate = useNavigate();
 
     const username = localStorage.getItem("username") || "User";
-    const dashboardButtonStyle: React.CSSProperties = {
-    backgroundColor: "#C9A227",
-    color: "#713247",
-    //border: "1px solid #713247",
-    borderRadius: "7px",
-    padding: "12px 16px",
-    fontSize: "14px",
-    fontWeight: 700,
-    cursor: "pointer",
-    //boxShadow: "0 3px 8px rgba(0,0,0,0.12)",
-    fontFamily: "Arial, Helvetica, sans-serif",
-    whiteSpace: "nowrap",
-};
+    
     
 
     // ========================================================
@@ -382,9 +370,7 @@ const Dashboard: React.FC = () => {
     // NEW REGISTRATION
     // ========================================================
 
-    const handleNewRegistration = () => {
-        navigate("/registration/new");
-    };
+    
 
     // ========================================================
     // REFRESH
