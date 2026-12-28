@@ -1,21 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import type { TDocumentDefinitions, Content } from "pdfmake/interfaces";
-import pdfFonts from "../vfs_fonts_tamil";
+//import type { TDocumentDefinitions, Content } from "pdfmake/interfaces";
+//import pdfFonts from "../vfs_fonts_tamil";
 
 // ============================================================
 // TAMIL FONT REGISTRATION (applied inside handleDownloadPDF)
 // ============================================================
 
-const TAMIL_FONTS = {
-  TamilFont: {
-    normal: "NotoSansTamil-Regular.ttf",
-    bold: "NotoSansTamil-Bold.ttf",
-    italics: "NotoSansTamil-Regular.ttf",
-    bolditalics: "NotoSansTamil-Bold.ttf",
-  },
-};
+
 
 // ============================================================
 // API
@@ -204,48 +197,9 @@ type ReportMode = "quarterly" | "gn" | "yearly";
 // PDF HELPERS
 // ============================================================
 
-function buildPdfTable(rows: Registration[]): Content {
-  const body: any[][] = [
-    [
-      { text: "#", style: "tableHeader" },
-      { text: "GN Division", style: "tableHeader" },
-      { text: "Name", style: "tableHeader" },
-      { text: "NIC", style: "tableHeader" },
-      { text: "Business Name", style: "tableHeader" },
-      { text: "Reg. No", style: "tableHeader" },
-      { text: "Date", style: "tableHeader" },
-    ],
-  ];
 
-  rows.forEach((r, i) => {
-    body.push([
-      { text: String(i + 1), alignment: "center" },
-      { text: r.gn_division || "-", alignment: "center" },
-      { text: r.individual_name || "-" },
-      { text: r.nic || "-", alignment: "center" },
-      { text: r.business_name || "-" },
-      {
-        text: r.registration_no || "-",
-        color: "#713247",
-        bold: true,
-        alignment: "center",
-      },
-      {
-        text: (r.submitted_at || r.created_at || "").substring(0, 10) || "-",
-        alignment: "center",
-      },
-    ]);
-  });
 
-  return {
-    table: {
-      headerRows: 1,
-      widths: ["4%", "12%", "18%", "12%", "18%", "18%", "18%"],
-      body,
-    },
-    layout: "lightHorizontalLines",
-  };
-}
+  
 
 // ============================================================
 // COMPONENT
@@ -260,7 +214,7 @@ export default function ReportsPage() {
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [downloading, setDownloading] = useState(false);
+  //const [downloading, setDownloading] = useState(false);
 
   const [selectedYear, setSelectedYear] = useState<YearClass>("2026");
   const [selectedGN, setSelectedGN] = useState<string>("ALL");
@@ -390,177 +344,7 @@ export default function ReportsPage() {
 
   const handlePrint = () => window.print();
 
-  const handleDownloadPDF = async () => {
-    try {
-      setDownloading(true);
-
-      // ---- DYNAMIC IMPORT: load pdfmake at click time ----
-      const pdfMakeModule = await import("pdfmake/build/pdfmake");
-      const pdfMake: any = (pdfMakeModule as any).default ?? pdfMakeModule;
-
-      // ---- THE FIX: pass the inner flat vfs map, not the wrapper ----
-      const vfsMap = pdfFonts.pdfMake.vfs;
-
-      if (typeof pdfMake.addVirtualFileSystem === "function") {
-        // pdfmake v0.3+ expects { filename: base64 }
-        pdfMake.addVirtualFileSystem(vfsMap);
-      } else {
-        // Fallback for older pdfmake builds
-        pdfMake.vfs = vfsMap;
-      }
-
-      pdfMake.fonts = TAMIL_FONTS;
-
-      // Debug: confirm fonts are actually in the VFS
-      console.log(
-        "[PDF] vfs keys:",
-        Object.keys(pdfMake.vfs || {}),
-        "| version:",
-        pdfMake.version || "(unknown)"
-      );
-
-      const content: any[] = [];
-
-      // Title block
-      content.push({
-        text: "Business Name Registration – Report",
-        style: "reportTitle",
-      });
-      content.push({
-        text: `Year: ${selectedYear}     GN Division: ${
-          selectedGN === "ALL" ? "All" : selectedGN
-        }`,
-        style: "reportSubTitle",
-      });
-      content.push({
-        text: `Generated on ${new Date().toLocaleString()}`,
-        style: "reportDate",
-      });
-
-      // QUARTERLY
-      if (mode === "quarterly") {
-        QUARTER_ORDER.forEach((q) => {
-          const rows = registrationsByQuarter[q];
-          content.push({
-            text: `${QUARTER_LABEL[q]} — ${rows.length} registration${
-              rows.length !== 1 ? "s" : ""
-            }`,
-            style: "sectionHeading",
-            pageBreak: "before",
-          });
-          if (rows.length === 0) {
-            content.push({
-              text: "No registrations in this quarter.",
-              style: "emptyNote",
-            });
-          } else {
-            content.push(buildPdfTable(rows));
-          }
-        });
-      }
-
-      // GN
-      if (mode === "gn") {
-        if (gnGrouped.length === 0) {
-          content.push({
-            text: "No registrations found.",
-            style: "emptyNote",
-          });
-        } else {
-          gnGrouped.forEach((group) => {
-            content.push({
-              text: `${group.gn} — ${group.items.length} registration${
-                group.items.length !== 1 ? "s" : ""
-              }`,
-              style: "sectionHeading",
-              pageBreak: "before",
-            });
-            content.push(buildPdfTable(group.items));
-          });
-        }
-      }
-
-      // YEARLY
-      if (mode === "yearly") {
-        const body: any[][] = [
-          [
-            { text: "Year", style: "tableHeader" },
-            { text: "Total Registrations", style: "tableHeader" },
-          ],
-        ];
-        yearlySummary.forEach((row) => {
-          body.push([
-            { text: String(row.year), bold: true },
-            { text: String(row.count), alignment: "center" },
-          ]);
-        });
-        content.push({
-          table: { headerRows: 1, widths: ["30%", "70%"], body },
-          layout: "lightHorizontalLines",
-        });
-      }
-
-      const docDefinition: TDocumentDefinitions = {
-        content,
-        defaultStyle: {
-          font: "TamilFont",
-          fontSize: 9,
-        },
-        styles: {
-          reportTitle: {
-            fontSize: 16,
-            bold: true,
-            color: "#713247",
-            alignment: "center",
-            margin: [0, 0, 0, 6],
-          },
-          reportSubTitle: {
-            fontSize: 11,
-            alignment: "center",
-            margin: [0, 0, 0, 4],
-          },
-          reportDate: {
-            fontSize: 9,
-            color: "#666",
-            alignment: "center",
-            margin: [0, 0, 0, 12],
-          },
-          sectionHeading: {
-            fontSize: 12,
-            bold: true,
-            color: "#713247",
-            margin: [0, 0, 0, 6],
-          },
-          emptyNote: {
-            fontSize: 10,
-            italics: true,
-            color: "#777",
-            margin: [0, 4, 0, 8],
-          },
-          tableHeader: {
-            bold: true,
-            fontSize: 9,
-            color: "#FFFFFF",
-            fillColor: "#713247",
-            alignment: "center",
-            margin: [2, 4, 2, 4],
-          },
-        },
-        pageMargins: [20, 20, 20, 20],
-      };
-
-      pdfMake
-        .createPdf(docDefinition)
-        .download(`BNR_Report_${mode}_${selectedYear}.pdf`);
-    } catch (err) {
-      console.error("PDF generation error:", err);
-      alert(
-        "Unable to generate PDF. Check the browser console.\n\nIf Tamil text is still broken, use Print → Save as PDF."
-      );
-    } finally {
-      setDownloading(false);
-    }
-  };
+  
 
   // ==========================================================
   // RENDER
@@ -686,19 +470,9 @@ export default function ReportsPage() {
           ← Dashboard
         </button>
         <button onClick={handlePrint} style={secondaryButtonStyle}>
-          🖨 Print
+          🖨 Print / ↓ Download PDF
         </button>
-        <button
-          onClick={handleDownloadPDF}
-          disabled={downloading}
-          style={{
-            ...pdfButtonStyle,
-            opacity: downloading ? 0.6 : 1,
-            cursor: downloading ? "not-allowed" : "pointer",
-          }}
-        >
-          {downloading ? "Generating PDF..." : "↓ Download PDF"}
-        </button>
+        
       </div>
 
       {/* FILTERS */}
@@ -1032,11 +806,7 @@ const secondaryButtonStyle: CSSProperties = {
   color: "#FFFFFF",
 };
 
-const pdfButtonStyle: CSSProperties = {
-  ...baseButtonStyle,
-  background: "#542337",
-  color: "#FFFFFF",
-};
+
 
 const filtersWrapperStyle: CSSProperties = {
   width: "100%",

@@ -111,9 +111,7 @@ export default function SubmittedCertificates() {
       <div style={styles.header}>
         <div>
           <h1 style={styles.heading}>Submitted BR Certificates</h1>
-          <p style={styles.subtitle}>
-            View confirmed and submitted Business Name Registrations.
-          </p>
+          
         </div>
 
         <button

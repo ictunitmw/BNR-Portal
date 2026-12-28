@@ -6,7 +6,7 @@ import {
 } from "react";
 
 import { useNavigate, useParams } from "react-router-dom";
-import jsPDF from "jspdf";
+
 import { supabase } from "../lib/supabase";
 // ============================================================
 // API
@@ -227,8 +227,7 @@ function RegistrationReview() {
   const [submitting, setSubmitting] =
     useState<boolean>(false);
 
-  const [downloading, setDownloading] =
-    useState<boolean>(false);
+  
 
   
 
@@ -561,85 +560,7 @@ if (result?.error) {
   // DOWNLOAD PDF
   // ==========================================================
 
-  const handleDownloadPDF = async () => {
-    if (!certificateRef.current) {
-      alert(
-        "Certificate could not be prepared."
-      );
-
-      return;
-    }
-
-    if (!registration) {
-      alert(
-        "Registration data is not available."
-      );
-
-      return;
-    }
-
-    try {
-      setDownloading(true);
-
-      const pdf = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: "a4",
-      });
-
-      await pdf.html(
-        certificateRef.current,
-        {
-          margin: [8, 8, 8, 8],
-
-          autoPaging: "text",
-
-          html2canvas: {
-            scale: 1.5,
-            useCORS: true,
-            logging: false,
-          },
-
-          callback: (doc: jsPDF) => {
-            const registrationNumber =
-              getValue(
-                registration,
-                "registration_no",
-                "registrationNo"
-              );
-
-            const safeNumber =
-              registrationNumber
-                .replace(
-                  /[^a-zA-Z0-9-_]/g,
-                  "_"
-                )
-                .trim();
-
-            const fileName = safeNumber
-              ? `Business_Registration_${safeNumber}.pdf`
-              : `Business_Registration_${
-                  id || "registration"
-                }.pdf`;
-
-            doc.save(fileName);
-          },
-        }
-      );
-    } catch (err) {
-      console.error(
-        "PDF Download Error:",
-        err
-      );
-
-      alert(
-        "Unable to generate the PDF.\n\n" +
-          "If Tamil text is not displayed correctly in the downloaded PDF, please use Print → Save as PDF."
-      );
-    } finally {
-      setDownloading(false);
-    }
-  };
+  
 
   // ==========================================================
   // LOADING SCREEN
@@ -1135,25 +1056,10 @@ if (result?.error) {
           onClick={handlePrint}
           style={secondaryButtonStyle}
         >
-          🖨 Print
+          🖨 Print / ↓ Download PDF
         </button>
 
-        <button
-          type="button"
-          onClick={handleDownloadPDF}
-          disabled={downloading}
-          style={{
-            ...pdfButtonStyle,
-            opacity: downloading ? 0.6 : 1,
-            cursor: downloading
-              ? "not-allowed"
-              : "pointer",
-          }}
-        >
-          {downloading
-            ? "Generating PDF..."
-            : "↓ Download PDF"}
-        </button>
+        
 
         {registration.status !==
           "SUBMITTED" && (
@@ -2559,15 +2465,11 @@ const secondaryButtonStyle: CSSProperties = {
 
 const editButtonStyle: CSSProperties = {
   ...baseButtonStyle,
-  background: "#C9A227",
+  background: "#f16338",
   color: "#FFFFFF",
 };
 
-const pdfButtonStyle: CSSProperties = {
-  ...baseButtonStyle,
-  background: "#542337",
-  color: "#FFFFFF",
-};
+
 
 const confirmButtonStyle: CSSProperties = {
   ...baseButtonStyle,
@@ -2578,8 +2480,8 @@ const confirmButtonStyle: CSSProperties = {
 const submittedBadgeStyle: CSSProperties = {
   padding: "10px 17px",
   borderRadius: "6px",
-  background: "#E6F4EA",
-  color: "#2E7D32",
+  background: "#2E7D32",
+  color: "#E6F4EA",
   border: "1px solid #75B798",
   fontWeight: 700,
   fontSize: "14px",
