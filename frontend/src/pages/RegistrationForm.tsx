@@ -1053,8 +1053,8 @@ async function submitRegistration() {
                     </div>
                   </div>
                   <input
-                    type="text"
-                    placeholder="dd / mm / yyyy"
+                    type="date"
+                    
                     value={form.commencementDate}
                     onChange={(event) =>
                       updateField("commencementDate", event.target.value)
@@ -1525,8 +1525,8 @@ async function submitRegistration() {
                     </div>
                   </div>
                   <input
-                    type="text"
-                    placeholder="dd / mm / yyyy"
+                    type="date"
+                    
                     value={partnershipForm.commencementDate}
                     onChange={(event) =>
                       updatePartnershipField(
@@ -1593,7 +1593,7 @@ async function submitRegistration() {
 
                     <div className="bnr-field">
                       <div className="question-label">
-                        <span className="field-number">6.</span>
+                        <span className="field-number">i.</span>
                         <div className="question-text">
                           <div className="label-tamil">
                             தனிப்பட்டவரின் தற்போதைய (முழுப்) பெயர்
@@ -1618,7 +1618,7 @@ async function submitRegistration() {
 
                     <div className="bnr-field">
                       <div className="question-label">
-                        <span className="field-number">7.</span>
+                        <span className="field-number">ii.</span>
                         <div className="question-text">
                           <div className="label-tamil">
                             முந்திய பெயர் ஏதும் உண்டானால்
@@ -1643,7 +1643,7 @@ async function submitRegistration() {
 
                     <div className="bnr-field">
                       <div className="question-label">
-                        <span className="field-number">8.</span>
+                        <span className="field-number">iii.</span>
                         <div className="question-text">
                           <div className="label-tamil">சொந்த தேசம்</div>
                           <div className="label-english">Nationality</div>
@@ -1664,7 +1664,7 @@ async function submitRegistration() {
 
                     <div className="bnr-field">
                       <div className="question-label">
-                        <span className="field-number">9.</span>
+                        <span className="field-number">iv.</span>
                         <div className="question-text">
                           <div className="label-tamil">
                             பிறந்த சொந்த தேசம் (வேறானால்)
@@ -1689,7 +1689,7 @@ async function submitRegistration() {
 
                     <div className="bnr-field">
                       <div className="question-label">
-                        <span className="field-number">10.</span>
+                        <span className="field-number">v.</span>
                         <div className="question-text">
                           <div className="label-tamil">
                             வழக்கமான வசிப்பிடம்
@@ -1714,7 +1714,7 @@ async function submitRegistration() {
 
                     <div className="bnr-field">
                       <div className="question-label">
-                        <span className="field-number">11.</span>
+                        <span className="field-number">vi.</span>
                         <div className="question-text">
                           <div className="label-tamil">
                             வேறு தொழில் (ஏதும் உண்டானால்)
@@ -1833,13 +1833,30 @@ async function submitRegistration() {
                         }
                       >
                         <option value="">Select GN Division</option>
-                        <option value="Vavunathivu">Vavunathivu</option>
-                        <option value="Kokkaddicholai">Kokkaddicholai</option>
-                        <option value="Puthukudiyiruppu">Puthukudiyiruppu</option>
-                        <option value="Mahiladithivu">Mahiladithivu</option>
-                        <option value="Katchikodithivu">Katchikodithivu</option>
-                        <option value="Panichankerni">Panichankerni</option>
-                        <option value="Kandiah Puram">Kandiah Puram</option>
+                        <option value="ஆயித்தியமலை தெற்கு">ஆயித்தியமலை தெற்கு</option>
+                        <option value="ஆயித்தியமலை வடக்கு">ஆயித்தியமலை வடக்கு</option>
+                        <option value="இலுப்படிச்சேனை">இலுப்படிச்சேனை</option>
+                        <option value="உன்னிச்சை">உன்னிச்சை</option>
+                        <option value="கன்னங்குடா">கன்னங்குடா</option>
+                        <option value="கரவெட்டி">கரவெட்டி</option>
+                        <option value="கரையாக்கந்தீவு">கரையாக்கந்தீவு</option>
+                        <option value="காஞ்சிரங்குடா">காஞ்சிரங்குடா</option>
+                        <option value="குறிஞ்சாமுனை">குறிஞ்சாமுனை</option>
+                        <option value="கொத்தியாபுலை">கொத்தியாபுலை</option>
+                        <option value="நாவற்காடு">நாவற்காடு</option>
+                        <option value="பாவற்கொடிச்சேனை">பாவற்கொடிச்சேனை</option>
+                        <option value="புதுமண்டபத்தடி">புதுமண்டபத்தடி</option>
+                        <option value="மகிழவட்டவான்">மகிழவட்டவான்</option>
+                        <option value="மண்டபத்தடி">மண்டபத்தடி</option>
+                        <option value="வவுணதீவு">வவுணதீவு</option>
+                        <option value="விளாவெட்டுவான்">விளாவெட்டுவான்</option>
+                        <option value="பன்சேனை">பன்சேனை</option>
+                        <option value="காந்திநகர்">காந்திநகர்</option>
+                        <option value="பருத்திச்சேனை">பருத்திச்சேனை</option>
+                        <option value="ஈச்சந்தீவு">ஈச்சந்தீவு</option>
+                        <option value="நரிப்புல்தோட்டம்">நரிப்புல்தோட்டம்</option>
+                        <option value="நெடியமடு">நெடியமடு</option>
+                        <option value="மண்கிக்கட்டு">மண்கிக்கட்டு</option>
                       </select>
                     </div>
                   </div>
@@ -2082,6 +2099,7 @@ async function submitRegistration() {
           width: 100%;
           height: 44px;
           padding: 0 12px;
+          
           background: #F7F5EF;
           border: 1px solid #D7D4CB;
           border-radius: 6px;
@@ -2093,6 +2111,12 @@ async function submitRegistration() {
             box-shadow 0.2s ease,
             background-color 0.2s ease;
         }
+            .bnr-field input[type="date"] {
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
 
         .bnr-field input:focus,
         .office-field input:focus,

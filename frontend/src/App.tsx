@@ -13,6 +13,7 @@ import SubmittedCertificates from "./pages/SubmittedCertificates";
 import { supabase } from "./lib/supabase";
 import DocumentChecklist from "./pages/DocumentChecklist.tsx";
 import SentSMSHistory from "./pages/SentSMSHistory";
+import AmendedBRRecords from "./pages/AmendedBRRecords";
 // ============================================================
 // PAGES
 // ============================================================
@@ -188,6 +189,15 @@ function App() {
             ALL REGISTRATIONS
             URL: /registrations
             ================================================== */}
+
+            <Route
+    path="/amended-br-records"
+    element={
+        <ProtectedRoute session={session} loading={loading}>
+            <AmendedBRRecords />
+        </ProtectedRoute>
+    }
+/>
 
         <Route
           path="/registrations"

@@ -85,7 +85,82 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const body = await req.json();
     const action = body.action;
 
-    const registrationId = Number(body.id);
+    const registrationId = Number(
+  body.registration_id ?? body.id
+);
+
+    // =====================================================
+// GET ALL AMENDMENTS FOR A REGISTRATION
+// =====================================================
+
+if (action === "get_amendments") {
+
+  if (!Number.isSafeInteger(registrationId) || registrationId <= 0) {
+    return jsonResponse(
+      { error: "Invalid registration ID." },
+      400
+    );
+  }
+
+  const { data, error } = await adminClient
+    .from("registration_amendments")
+    .select("*")
+    .eq("registration_id", registrationId)
+    .order("notified_date", { ascending: false });
+
+  if (error) throw error;
+
+  return jsonResponse(data || []);
+}
+// =====================================================
+// GET ALL AMENDED BR RECORDS
+// =====================================================
+
+if (action === "get_amended_records") {
+  // Get all amendment records
+  const { data: amendments, error: amendmentError } =
+    await adminClient
+      .from("registration_amendments")
+      .select("id, registration_id, notified_date")
+      .order("notified_date", { ascending: false });
+
+  if (amendmentError) throw amendmentError;
+
+  if (!amendments || amendments.length === 0) {
+    return jsonResponse([]);
+  }
+
+  // Get the related registration numbers
+  const registrationIds = [
+    ...new Set(amendments.map((item) => item.registration_id)),
+  ];
+
+  const { data: registrations, error: registrationError } =
+    await adminClient
+      .from("registrations")
+      .select("id, registration_no")
+      .in("id", registrationIds);
+
+  if (registrationError) throw registrationError;
+
+  // Match registration numbers with amendment records
+  const registrationMap = new Map(
+    (registrations || []).map((item) => [
+      item.id,
+      item.registration_no,
+    ])
+  );
+
+  const result = amendments.map((item) => ({
+    id: item.id,
+    registration_id: item.registration_id,
+    registration_no:
+      registrationMap.get(item.registration_id) || "-",
+    notified_date: item.notified_date,
+  }));
+
+  return jsonResponse(result);
+}
 
     // =====================================================
     // GET ONE REGISTRATION
@@ -236,6 +311,84 @@ Deno.serve(async (req: Request): Promise<Response> => {
         message: "Draft deleted successfully.",
       });
     }
+
+    // =====================================================
+// SAVE BR AMENDMENT NOTIFICATION DATE
+// =====================================================
+
+if (action === "save_amendment") {
+
+  if (!Number.isSafeInteger(registrationId) || registrationId <= 0) {
+    return jsonResponse(
+      { error: "Invalid registration ID." },
+      400
+    );
+  }
+
+  const notifiedDate = String(body.notified_date || "");
+
+  // Validate date format
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(notifiedDate)) {
+    return jsonResponse(
+      { error: "Please provide a valid notification date." },
+      400
+    );
+  }
+
+  const parsedDate = new Date(`${notifiedDate}T00:00:00Z`);
+
+  if (
+    Number.isNaN(parsedDate.getTime()) ||
+    parsedDate.toISOString().slice(0, 10) !== notifiedDate
+  ) {
+    return jsonResponse(
+      { error: "Invalid notification date." },
+      400
+    );
+  }
+
+  // Check the original registration
+  const { data: registration, error: registrationError } =
+    await adminClient
+      .from("registrations")
+      .select("id, status")
+      .eq("id", registrationId)
+      .maybeSingle();
+
+  if (registrationError) throw registrationError;
+
+  if (!registration) {
+    return jsonResponse(
+      { error: "Registration not found." },
+      404
+    );
+  }
+
+  if (registration.status?.toUpperCase() !== "SUBMITTED") {
+    return jsonResponse(
+      { error: "Only submitted registrations can have amendments." },
+      400
+    );
+  }
+
+  // Save amendment notification
+  const { data, error } = await adminClient
+    .from("registration_amendments")
+    .insert({
+      registration_id: registrationId,
+      notified_date: notifiedDate,
+      created_by: userData.user.id,
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  return jsonResponse({
+    message: "Amendment notification saved successfully.",
+    amendment: data,
+  });
+}
 
     return jsonResponse(
       { error: `Unknown action: ${action}` },

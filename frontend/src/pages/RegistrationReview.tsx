@@ -230,6 +230,8 @@ function RegistrationReview() {
   const [downloading, setDownloading] =
     useState<boolean>(false);
 
+  
+
   // ==========================================================
   // CERTIFICATE DATE STATE
   // ==========================================================
@@ -238,6 +240,18 @@ function RegistrationReview() {
     useState<string>("");
 
   const [announcedDate, setAnnouncedDate] = useState("");
+  // ==========================================================
+// BR AMENDMENT STATE
+// ==========================================================
+
+const [amendmentPanelOpen, setAmendmentPanelOpen] =
+  useState(false);
+
+const [changeNotifiedDate, setChangeNotifiedDate] =
+  useState("");
+
+const [savingAmendment, setSavingAmendment] =
+  useState(false);
 
   const [certificateNumber, setCertificateNumber] =
     useState<string>("");
@@ -324,6 +338,119 @@ const data: Registration = result?.registration ?? result;
 
     loadRegistration();
   }, [id]);
+
+  // ==========================================================
+// LOAD EXISTING BR AMENDMENT NOTIFICATIONS
+// ==========================================================
+
+useEffect(() => {
+  const loadAmendments = async () => {
+    if (!id) return;
+
+    try {
+      const { data, error } =
+        await supabase.functions.invoke("registrations", {
+          method: "POST",
+          body: {
+            action: "get_amendments",
+            id: id,
+          },
+        });
+
+      if (error) throw error;
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
+      if (Array.isArray(data) && data.length > 0) {
+        // Latest notification date
+        setChangeNotifiedDate(
+          data[0].notified_date || ""
+        );
+      } else {
+        setChangeNotifiedDate("");
+      }
+    } catch (err) {
+      console.error("Load Amendments Error:", err);
+    }
+  };
+
+  loadAmendments();
+}, [id]);
+
+// ==========================================================
+// SAVE BR AMENDMENT NOTIFICATION
+// ==========================================================
+
+const handleSaveAmendment = async () => {
+  if (!id) {
+    alert("Registration ID was not found.");
+    return;
+  }
+
+  if (!changeNotifiedDate) {
+    alert("Please select அறிவிக்கப்பட்ட திகதி.");
+    return;
+  }
+
+  if (registration?.status?.toUpperCase() !== "SUBMITTED") {
+    alert("Only submitted BR certificates can be amended.");
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "Do you want to save this BR amendment notification date?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    setSavingAmendment(true);
+
+    const { data, error } =
+      await supabase.functions.invoke("registrations", {
+        method: "POST",
+        body: {
+  action: "save_amendment",
+  registration_id: Number(id),
+  notified_date: announcedDate,
+},
+      });
+
+    if (error) throw error;
+
+    if (data?.error) {
+      throw new Error(data.error);
+    }
+
+    alert("BR amendment notification saved successfully.");
+
+    setAmendmentPanelOpen(false);
+
+   } catch (err: any) {
+  console.error("Save Amendment Error:", err);
+
+  if (err?.context) {
+    try {
+      const response = await err.context.clone().json();
+
+      console.error("Supabase Error Details:", response);
+
+      alert(
+        "Amendment Error: " +
+        (response.error || response.message || JSON.stringify(response))
+      );
+    } catch {
+      alert("Amendment Error: " + err.message);
+    }
+  } else {
+    alert("Amendment Error: " + err.message);
+  }
+}finally {
+    setSavingAmendment(false);
+  }
+};
 
   // ==========================================================
   // EDIT REGISTRATION
@@ -715,6 +842,11 @@ if (result?.error) {
   const englishAnnouncedDate = announcedDate
     ? formatEnglishAnnouncedDate(announcedDate)
     : "-";
+    // ==========================================================
+// BR AMENDMENT NOTIFICATION DATE FORMATTING
+// ==========================================================
+
+
 
   // ==========================================================
   // RENDER
@@ -1055,8 +1187,57 @@ if (result?.error) {
             ✓ SUBMITTED
           </div>
         )}
+        {registration.status?.toUpperCase() === "SUBMITTED" && (
+  <>
+    <button
+      type="button"
+      onClick={() => {
+        setAmendmentPanelOpen(true);
 
-      </div>
+        setChangeNotifiedDate(
+          new Date().toLocaleDateString("en-CA", {
+            timeZone: "Asia/Colombo",
+          })
+        );
+      }}
+      style={{
+        ...baseButtonStyle,
+        background: "#C9A227",
+        color: "#FFFFFF",
+      }}
+    >
+      ✎ BR Amendments
+    </button>
+
+    {amendmentPanelOpen && (
+      <button
+        type="button"
+        onClick={handleSaveAmendment}
+        disabled={savingAmendment || !changeNotifiedDate}
+        style={{
+          ...baseButtonStyle,
+          background: "#713247",
+          color: "#FFFFFF",
+          opacity: savingAmendment ? 0.6 : 1,
+        }}
+      >
+        {savingAmendment
+          ? "Submitting..."
+          : "Submit to Amended BR Records"}
+      </button>
+    )}
+  </>
+)}
+
+            
+          </div>
+        
+      
+
+      {/* ====================================================
+          REVIEW TITLE
+          ==================================================== */}
+
 
       {/* ====================================================
           REVIEW TITLE
@@ -1959,6 +2140,29 @@ if (result?.error) {
             </strong>
             .
           </div>
+          {/* ==================================================
+    BR AMENDMENT NOTIFICATION
+    ================================================== */}
+
+{changeNotifiedDate && (
+  <div
+    style={{
+      marginTop: "12px",
+      marginBottom: "12px",
+      fontSize: "13px",
+      fontWeight: 900,
+      lineHeight: 1.8,
+      fontFamily:
+        "Times New Roman",
+    }}
+  >
+    <div>
+      CHANGE NOTIFIED ON: {announcedDate.replace(/-/g, ".")}
+    </div>
+
+    
+  </div>
+)}
 
           {/* ==================================================
               SIGNATURE AREA

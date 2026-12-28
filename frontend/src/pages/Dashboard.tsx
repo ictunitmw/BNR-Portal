@@ -200,6 +200,20 @@ const Dashboard: React.FC = () => {
     const navigate = useNavigate();
 
     const username = localStorage.getItem("username") || "User";
+    const dashboardButtonStyle: React.CSSProperties = {
+    backgroundColor: "#C9A227",
+    color: "#713247",
+    //border: "1px solid #713247",
+    borderRadius: "7px",
+    padding: "12px 16px",
+    fontSize: "14px",
+    fontWeight: 700,
+    cursor: "pointer",
+    //boxShadow: "0 3px 8px rgba(0,0,0,0.12)",
+    fontFamily: "Arial, Helvetica, sans-serif",
+    whiteSpace: "nowrap",
+};
+    
 
     // ========================================================
     // STATES
@@ -211,6 +225,8 @@ const Dashboard: React.FC = () => {
     const [error, setError] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedYear, setSelectedYear] = useState<string>("All");
+    const [activeTab, setActiveTab] = useState("dashboard");
+    
 
     // ========================================================
     // FETCH REGISTRATIONS FROM SUPABASE
@@ -621,7 +637,7 @@ const Dashboard: React.FC = () => {
                 style={{
                     background:
                         "linear-gradient(135deg, #542337 0%, #713247 55%, #3F1B29 100%)",
-                    borderBottom: "3px solid #C9A227",
+                    borderBottom: "4px solid #C9A227",
                     padding: "28px 40px",
                 }}
             >
@@ -794,6 +810,109 @@ const Dashboard: React.FC = () => {
                 </div>
             </header>
 
+            {/* FIXED SIX-BUTTON ROW */}
+
+
+{/* INTERACTIVE NAVIGATION TABS */}
+
+<div
+    style={{
+        position: "sticky",
+        top: 0,
+        zIndex: 1000,
+        display: "flex",
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        width: "100%",
+        backgroundColor: "#C9A227",
+        overflowX: "auto",
+        //borderBottom: "3px solid #713247",
+        boxSizing: "border-box",
+    }}
+>
+    {[
+        {
+            id: "checklist",
+            label: "Document Checklist & SMS",
+            path: "/document-checklist",
+        },
+        {
+            id: "reports",
+            label: "Reports",
+            path: "/reports",
+        },
+        {
+            id: "new-registration",
+            label: "+ New Business Registration",
+            path: "/registration/new",
+        },
+        {
+            id: "registrations",
+            label: "View Registrations",
+            path: null,
+        },
+        {
+            id: "certificates",
+            label: "Submitted Certificates",
+            path: "/submitted-certificates",
+        },
+        {
+            id: "amended-records",
+            label: "Amended Records",
+            path: "/amended-br-records",
+        },
+    ].map((tab) => (
+        <button
+            key={tab.id}
+            onClick={() => {
+                setActiveTab(tab.id);
+
+                if (tab.id === "registrations") {
+                    handleViewRegistrations();
+                } else if (tab.path) {
+                    navigate(tab.path);
+                }
+            }}
+            style={{
+                flex: "1 0 auto",
+                minWidth: "max-content",
+                backgroundColor:
+                    activeTab === tab.id ? "#cca0a0" : "#C9A227",
+                color:
+                    activeTab === tab.id ? "#713247" : "#542337",
+                border: "none",
+                
+                borderRadius: "5px",
+                padding: "15px 18px",
+                fontSize: "14px",
+                fontWeight: 900,
+                cursor: "pointer",
+                fontFamily: "Arial, Helvetica, sans-serif",
+                whiteSpace: "nowrap",
+                transition: "all 0.2s ease",
+                outline: "none",
+            }}
+            onMouseEnter={(e) => {
+                if (activeTab !== tab.id) {
+                    e.currentTarget.style.backgroundColor = "#713247";
+                    e.currentTarget.style.color = "#FFFFFF";
+                }
+            }}
+            onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor =
+                    activeTab === tab.id ? "#FFFFFF" : "#C9A227";
+                    e.currentTarget.style.color = "#713247";
+            }}
+        >
+            {tab.label}
+        </button>
+    ))}
+</div>
+
+
+            
+
             {/* MAIN CONTENT */}
 
             <main
@@ -831,66 +950,7 @@ const Dashboard: React.FC = () => {
                         Business Registration Dashboard
                     </h1>
 
-                    <div
-                        style={{
-                            display: "flex",
-                            gap: "12px",
-                            flexWrap: "wrap",
-                        }}
-                    >
-                        <button
-    onClick={() => navigate("/document-checklist")}
-    style={{
-        backgroundColor: "#ffffff",
-        color: "#713247",
-        border: "2px solid #C9A227",
-        borderRadius: "7px",
-        padding: "14px 24px",
-        fontSize: "16px",
-        fontWeight: 700,
-        cursor: "pointer",
-        boxShadow: "0 3px 8px rgba(0,0,0,0.15)",
-        fontFamily: "Arial, Helvetica, sans-serif",
-    }}
->
-    Document Checklist & SMS
-</button>
-                        <button
-                            onClick={() => navigate("/reports")}
-                            style={{
-                                backgroundColor: "#713247",
-                                color: "#ffffff",
-                                border: "none",
-                                borderRadius: "7px",
-                                padding: "14px 24px",
-                                fontSize: "16px",
-                                fontWeight: 700,
-                                cursor: "pointer",
-                                boxShadow: "0 3px 8px rgba(0,0,0,0.15)",
-                                fontFamily: "Arial, Helvetica, sans-serif",
-                            }}
-                        >
-                            Reports
-                        </button>
-
-                        <button
-                            onClick={handleNewRegistration}
-                            style={{
-                                backgroundColor: "#C9A227",
-                                color: "#ffffff",
-                                border: "none",
-                                borderRadius: "7px",
-                                padding: "14px 24px",
-                                fontSize: "16px",
-                                fontWeight: 700,
-                                cursor: "pointer",
-                                boxShadow: "0 3px 8px rgba(0,0,0,0.15)",
-                                fontFamily: "Arial, Helvetica, sans-serif",
-                            }}
-                        >
-                            + New Business Registration
-                        </button>
-                    </div>
+                    
                 </div>
 
                 {/* SUMMARY CARDS */}
@@ -1006,50 +1066,7 @@ const Dashboard: React.FC = () => {
 
                 {/* VIEW REGISTRATIONS BUTTON */}
 
-                {!showRegistrations && (
-                    <div
-                        style={{
-                            width: "100%",
-                            maxWidth: "1400px",
-                            margin: "0 auto 30px auto",
-                            display: "flex",
-                            justifyContent: "flex-end",
-                        }}
-                    >
-                        <button
-                            onClick={handleViewRegistrations}
-                            style={{
-                                backgroundColor: "#713247",
-                                color: "#ffffff",
-                                border: "1px solid #3F1B29",
-                                borderRadius: "7px",
-                                padding: "12px 22px",
-                                fontSize: "14px",
-                                fontWeight: 700,
-                                cursor: "pointer",
-                                boxShadow: "0 3px 8px rgba(0,0,0,0.12)",
-                                fontFamily: "Arial, Helvetica, sans-serif",
-                            }}
-                        >
-                            View Registrations
-                        </button>
-                        <button
-  type="button"
-  onClick={() => navigate("/submitted-certificates")}
-  style={{
-    padding: "12px 20px",
-    background: "#075B3A",
-    color: "#ffffff",
-    border: "none",
-    borderRadius: "8px",
-    fontWeight: 600,
-    cursor: "pointer",
-  }}
->
-  Submitted BR Certificates
-</button>
-                    </div>
-                )}
+                
 
                 {/* REGISTRATION LIST */}
 
