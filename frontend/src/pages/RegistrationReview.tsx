@@ -207,7 +207,7 @@ function formatTamilCertificateDate(
 // ============================================================
 // REGISTRATION REVIEW
 // ============================================================
-
+const REGISTRATION_PREFIX = "DS/MW/ADM/BR/";
 function RegistrationReview() {
   const { id } = useParams<{ id: string }>();
 
@@ -262,7 +262,7 @@ const [savingAmendment, setSavingAmendment] =
   // ==========================================================
 
   const [registrationNumberEntry, setRegistrationNumberEntry] =
-    useState<string>("");
+  useState<string>("");
 
   // ==========================================================
   // LOAD REGISTRATION
@@ -306,6 +306,17 @@ const data: Registration = result?.registration ?? result;
         }
 
         setRegistration(data);
+        // Load the existing registration number from Supabase
+const savedRegistrationNo =
+  data.registration_no ||
+  data.registrationNo ||
+  "";
+
+setRegistrationNumberEntry(
+  savedRegistrationNo.startsWith(REGISTRATION_PREFIX)
+    ? savedRegistrationNo.substring(REGISTRATION_PREFIX.length)
+    : savedRegistrationNo
+);
 
         // ======================================================
         // SET INITIAL CERTIFICATE DATE
@@ -412,8 +423,8 @@ const handleSaveAmendment = async () => {
         method: "POST",
         body: {
   action: "save_amendment",
-  registration_id: Number(id),
-  notified_date: announcedDate,
+registration_id: Number(id),
+notified_date: changeNotifiedDate,
 },
       });
 
@@ -466,87 +477,119 @@ const handleSaveAmendment = async () => {
   navigate(`/registration/edit/${id}`);
 };
 
-  // ==========================================================
-  // CONFIRM / FINAL SUBMISSION
-  // ==========================================================
+  
+const handleConfirmSubmission = async () => {
+  if (!certificateNumber.trim()) {
+    alert("Please enter the certificate number.");
+    return;
+  }
 
-  const handleConfirmSubmission = async () => {
-    if (!certificateNumber.trim()) {
-      alert("Please enter the certificate number.");
-      return;
+  if (!certificateDate) {
+    alert("Please select the certificate date.");
+    return;
+  }
+
+  if (!registrationNumberEntry.trim()) {
+    alert("Please enter the registration number.");
+    return;
+  }
+
+  if (!id) {
+    alert("Registration ID was not found.");
+    return;
+  }
+
+  // Get the number entered by the user without the fixed prefix
+const registrationNumberSuffix = registrationNumberEntry.trim();
+
+
+
+// Add the fixed prefix after validation
+const registrationNo =
+  REGISTRATION_PREFIX + registrationNumberSuffix;
+
+  const confirmed = window.confirm(
+    "Are you sure that all registration details are correct?\n\n" +
+    "After confirmation, this registration will be submitted."
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  try {
+    setSubmitting(true);
+
+    const { data, error } =
+      await supabase.functions.invoke("registrations", {
+        method: "POST",
+        body: {
+          action: "submit",
+          id: Number(id),
+          registration_no: registrationNo,
+        },
+      });
+
+    if (error) {
+      console.error("Supabase Function Error:", error);
+
+      let errorMessage = error.message;
+
+      if (error.context) {
+        try {
+          const response = await error.context.clone().json();
+          errorMessage =
+            response.error ||
+            response.message ||
+            errorMessage;
+        } catch {
+          // Keep the original error message
+        }
+      }
+
+      throw new Error(errorMessage);
     }
 
-    if (!certificateDate) {
-      alert("Please select the certificate date.");
-      return;
+    if (data?.error) {
+      throw new Error(data.error);
     }
 
-    if (!id) {
-      alert(
-        "Registration ID was not found."
-      );
+    // Update registration state with the returned Supabase data
+    setRegistration((previous) => {
+      if (!previous) return previous;
 
-      return;
-    }
+      return {
+        ...previous,
+        ...(data?.registration || {}),
+        registration_no:
+          data?.registration?.registration_no || registrationNo,
+        status: "SUBMITTED",
+      };
+    });
 
-    const confirmed = window.confirm(
-      "Are you sure that all registration details are correct?\n\n" +
-        "After confirmation, this registration will be submitted."
+    // Keep only the number suffix in the input state
+setRegistrationNumberEntry(
+  registrationNo.startsWith(REGISTRATION_PREFIX)
+    ? registrationNo.substring(REGISTRATION_PREFIX.length)
+    : registrationNo
+);
+
+    alert("Registration submitted successfully.");
+
+  } catch (err) {
+    console.error("Submit Registration Error:", err);
+
+    alert(
+      err instanceof Error
+        ? err.message
+        : "Unable to submit registration."
     );
 
-    if (!confirmed) {
-      return;
-    }
+  } finally {
+    setSubmitting(false);
+  }
+};
 
-    try {
-      setSubmitting(true);
-
-      const { data: result, error: functionError } =
-  await supabase.functions.invoke("registrations", {
-    method: "POST",
-    body: {
-      action: "submit",
-      id: id,
-    },
-  });
-
-if (functionError) {
-  throw new Error(functionError.message);
-}
-
-if (result?.error) {
-  throw new Error(result.error);
-}
-
-      alert(
-        "Registration submitted successfully."
-      );
-
-      setRegistration((previous) => {
-        if (!previous) {
-          return previous;
-        }
-
-        return {
-          ...previous,
-          status: "SUBMITTED",
-        };
-      });
-    } catch (err) {
-      console.error(
-        "Submit Registration Error:",
-        err
-      );
-
-      alert(
-        err instanceof Error
-          ? err.message
-          : "Unable to submit registration."
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   // ==========================================================
   // PRINT
@@ -596,14 +639,12 @@ if (result?.error) {
           </p>
 
           <button
-            type="button"
-            onClick={() =>
-              navigate("/dashboard")
-            }
-            style={primaryButtonStyle}
-          >
-            Back to Dashboard
-          </button>
+  type="button"
+  onClick={() => navigate("/dashboard")}
+  style={dashboardButtonStyle}
+>
+  ← Back to Dashboard
+</button>
         </div>
       </div>
     );
@@ -699,13 +740,20 @@ if (result?.error) {
   // Prefer the entered பதிவு இலக்கம்; fall back to DB.
   // ==========================================================
 
-  const registrationNumberForCertificate =
-    registrationNumberEntry.trim() ||
-    getValue(
-      registration,
-      "registration_no",
-      "registrationNo"
-    );
+  const savedRegistrationNo = getValue(
+  registration,
+  "registration_no",
+  "registrationNo"
+);
+
+const savedRegistrationSuffix =
+  savedRegistrationNo.startsWith(REGISTRATION_PREFIX)
+    ? savedRegistrationNo.substring(REGISTRATION_PREFIX.length)
+    : savedRegistrationNo;
+
+const registrationNumberForCertificate =
+  registrationNumberEntry.trim() ||
+  savedRegistrationSuffix;
 
   // ==========================================================
   // CERTIFICATE DATE
@@ -1023,120 +1071,108 @@ if (result?.error) {
       </header>
 
       {/* ====================================================
-          ACTION BAR
-          ==================================================== */}
+    NAVIGATION TABS - UNDER HEADER
+    ==================================================== */}
 
-      <div
-        className="review-action-bar no-print"
-        style={actionBarStyle}
-      >
+<div className="review-tabs no-print">
 
-        <button
-          type="button"
-          onClick={() =>
-            navigate("/dashboard")
-          }
-          style={secondaryButtonStyle}
-        >
-          ← Dashboard
-        </button>
+  {/* 1. BACK TO DASHBOARD - FIRST TAB */}
 
-        {registration.status?.toUpperCase() === "DRAFT" && (
   <button
     type="button"
-    onClick={handleEdit}
-    style={editButtonStyle}
+    className="review-tab dashboard-tab"
+    onClick={() => navigate("/dashboard")}
   >
-    ✎ Edit Registration
+    ← Back to Dashboard
   </button>
-)}
 
-        <button
-          type="button"
-          onClick={handlePrint}
-          style={secondaryButtonStyle}
-        >
-          🖨 Print / ↓ Download PDF
-        </button>
+  {/* 2. EDIT REGISTRATION - DRAFT ONLY */}
 
-        
-
-        {registration.status !==
-          "SUBMITTED" && (
-          <button
-            type="button"
-            onClick={
-              handleConfirmSubmission
-            }
-            disabled={submitting}
-            style={{
-              ...confirmButtonStyle,
-              opacity: submitting ? 0.6 : 1,
-              cursor: submitting
-                ? "not-allowed"
-                : "pointer",
-            }}
-          >
-            {submitting
-              ? "Submitting..."
-              : "✓ Confirm & Submit"}
-          </button>
-        )}
-
-        {registration.status ===
-          "SUBMITTED" && (
-          <div
-            style={
-              submittedBadgeStyle
-            }
-          >
-            ✓ SUBMITTED
-          </div>
-        )}
-        {registration.status?.toUpperCase() === "SUBMITTED" && (
-  <>
+  {registration.status?.toUpperCase() === "DRAFT" && (
     <button
       type="button"
-      onClick={() => {
-        setAmendmentPanelOpen(true);
-
-        setChangeNotifiedDate(
-          new Date().toLocaleDateString("en-CA", {
-            timeZone: "Asia/Colombo",
-          })
-        );
-      }}
-      style={{
-        ...baseButtonStyle,
-        background: "#C9A227",
-        color: "#FFFFFF",
-      }}
+      className="review-tab edit-tab"
+      onClick={handleEdit}
     >
-      ✎ BR Amendments
+      ✎ Edit Registration
     </button>
+  )}
 
-    {amendmentPanelOpen && (
+  {/* 3. PRINT / DOWNLOAD */}
+
+  <button
+    type="button"
+    className="review-tab print-tab"
+    onClick={handlePrint}
+  >
+    🖨 Print / Download PDF
+  </button>
+
+  {/* 4. CONFIRM SUBMISSION */}
+
+  {registration.status?.toUpperCase() !== "SUBMITTED" && (
+    <button
+      type="button"
+      className="review-tab confirm-tab"
+      onClick={handleConfirmSubmission}
+      disabled={submitting}
+    >
+      {submitting ? "Submitting..." : "✓ Confirm & Submit"}
+    </button>
+  )}
+
+  {/* 5. SUBMITTED STATUS */}
+
+  {registration.status?.toUpperCase() === "SUBMITTED" && (
+    <div className="review-tab submitted-tab">
+      ✓ SUBMITTED
+    </div>
+  )}
+
+  {/* 6. BR AMENDMENTS */}
+
+  {registration.status?.toUpperCase() === "SUBMITTED" && (
+    <>
       <button
         type="button"
-        onClick={handleSaveAmendment}
-        disabled={savingAmendment || !changeNotifiedDate}
-        style={{
-          ...baseButtonStyle,
-          background: "#713247",
-          color: "#FFFFFF",
-          opacity: savingAmendment ? 0.6 : 1,
+        className="review-tab amendment-tab"
+        onClick={() => {
+          setAmendmentPanelOpen(!amendmentPanelOpen);
+
+          if (!amendmentPanelOpen) {
+            setChangeNotifiedDate(
+              new Date().toLocaleDateString("en-CA", {
+                timeZone: "Asia/Colombo",
+              })
+            );
+          }
         }}
       >
-        {savingAmendment
-          ? "Submitting..."
-          : "Submit to Amended BR Records"}
+        ✎ BR Amendments
       </button>
-    )}
-  </>
-)}
 
-            
-          </div>
+      {/* 7. SUBMIT TO AMENDED BR RECORDS */}
+
+      {amendmentPanelOpen && (
+        <button
+          type="button"
+          className="review-tab amended-records-tab"
+          onClick={handleSaveAmendment}
+          disabled={savingAmendment || !changeNotifiedDate}
+        >
+          {savingAmendment
+            ? "Submitting..."
+            : "Submit to Amended BR Records"}
+        </button>
+      )}
+    </>
+  )}
+
+</div>
+
+
+
+    
         
       
 
@@ -1241,34 +1277,45 @@ if (result?.error) {
           பதிவு இலக்கம்
         </label>
 
-        <input
-          id="registration-number"
-          type="text"
-          inputMode="numeric"
-          value={registrationNumberEntry}
-          onChange={(e) => {
-            const filtered = e.target.value.replace(/[^0-9/]/g, "");
-            setRegistrationNumberEntry(filtered);
-          }}
-          onKeyDown={(e) => {
-            const allowedKeys = [
-              "Backspace", "Delete", "ArrowLeft", "ArrowRight",
-              "Tab", "Home", "End", "Enter",
-            ];
-            if (allowedKeys.includes(e.key)) return;
-            if (/^[0-9/]$/.test(e.key)) return;
-            e.preventDefault();
-          }}
-          onPaste={(e) => {
-            const text =
-              (e.clipboardData || (window as any).clipboardData).getData("text");
-            if (!/^[0-9/]*$/.test(text)) {
-              e.preventDefault();
-            }
-          }}
-          placeholder=""
-          style={certificateDateInputStyle}
-        />
+        <div
+  style={{
+    display: "flex",
+    alignItems: "center",
+    width: "100%",
+    maxWidth: "400px",
+  }}
+>
+  <span
+    style={{
+      padding: "9px 10px",
+      background: "#f0e4e8",
+      border: "1px solid #C9A227",
+      borderRight: "none",
+      borderRadius: "6px 0 0 6px",
+      fontSize: "14px",
+      fontWeight: 700,
+      color: "#542337",
+      whiteSpace: "nowrap",
+    }}
+  >
+    DS/MW/ADM/BR/
+  </span>
+
+  <input
+  id="registration-number"
+  type="text"
+  value={registrationNumberEntry}
+  onChange={(e) => {
+    setRegistrationNumberEntry(e.target.value);
+  }}
+  style={{
+    ...certificateDateInputStyle,
+    flex: 1,
+    minWidth: 0,
+    borderRadius: "0 6px 6px 0",
+  }}
+/>
+</div>
 
         <div
           style={certificateDatePreviewStyle}
@@ -2354,6 +2401,143 @@ if (result?.error) {
             }
           }
 
+/* ==================================================
+   REVIEW PAGE TAB NAVIGATION
+   ================================================== */
+
+/* ==================================================
+   REVIEW PAGE NAVIGATION TABS
+   Same layout as Amended BR Records
+   ================================================== */
+
+.review-tabs {
+  display: flex;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+/* COMMON TAB STYLE */
+
+.review-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 15px 18px;
+  border: none;
+  border-radius: 5px 5px 0 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: normal;
+  box-sizing: border-box;
+}
+
+/* BACK TO DASHBOARD */
+
+.dashboard-tab {
+  background-color: #cca0a0;
+  color: #713247;
+}
+
+.dashboard-tab:hover {
+  background-color: #b98591;
+}
+
+/* EDIT REGISTRATION */
+
+.edit-tab {
+  background-color: #f16338;
+  color: #FFFFFF;
+}
+
+.edit-tab:hover {
+  background-color: #d94f28;
+}
+
+/* PRINT / DOWNLOAD */
+
+.print-tab {
+  background-color: #453271;
+  color: #FFFFFF;
+}
+
+.print-tab:hover {
+  background-color: #352458;
+}
+
+/* CONFIRM SUBMISSION */
+
+.confirm-tab {
+  background-color: #713247;
+  color: #FFFFFF;
+}
+
+.confirm-tab:hover {
+  background-color: #542337;
+}
+
+/* SUBMITTED STATUS */
+
+.submitted-tab {
+  background-color: #2E7D32;
+  color: #FFFFFF;
+  cursor: default;
+}
+
+/* BR AMENDMENTS */
+
+.amendment-tab {
+  background-color: #C9A227;
+  color: #FFFFFF;
+}
+
+.amendment-tab:hover {
+  background-color: #ad871b;
+}
+
+/* SUBMIT TO AMENDED BR RECORDS */
+
+.amended-records-tab {
+  background-color: #1d8a13;
+  color: #FFFFFF;
+}
+
+.amended-records-tab:hover {
+  background-color: #176d10;
+}
+
+/* DISABLED BUTTON */
+
+.review-tab:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVE DISPLAY */
+
+@media screen and (max-width: 900px) {
+  .review-tabs {
+    flex-wrap: wrap;
+  }
+
+  .review-tab {
+    flex: 1 1 200px;
+  }
+}
+
+
+
+
 
           /* ==================================================
              SCREEN RESPONSIVE
@@ -2426,18 +2610,7 @@ const errorTextStyle: CSSProperties = {
 // ACTION BAR
 // ============================================================
 
-const actionBarStyle: CSSProperties = {
-  width: "100%",
-  boxSizing: "border-box",
-  padding: "14px 24px",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: "10px",
-  flexWrap: "wrap",
-  background: "#e9d2db",
-  
-};
+
 
 const baseButtonStyle: CSSProperties = {
   border: "none",
@@ -2450,42 +2623,17 @@ const baseButtonStyle: CSSProperties = {
     "Arial, Helvetica, sans-serif",
 };
 
-const primaryButtonStyle: CSSProperties = {
-  ...baseButtonStyle,
-  background: "#713247",
-  color: "#FFFFFF",
-};
 
-const secondaryButtonStyle: CSSProperties = {
-  ...baseButtonStyle,
-  background: "#EEEEEE",
-  color: "#333333",
-  border: "1px solid #CCCCCC",
-};
 
-const editButtonStyle: CSSProperties = {
+const dashboardButtonStyle: CSSProperties = {
   ...baseButtonStyle,
-  background: "#f16338",
+  background: "#883737",
   color: "#FFFFFF",
 };
 
 
 
-const confirmButtonStyle: CSSProperties = {
-  ...baseButtonStyle,
-  background: "#713247",
-  color: "#FFFFFF",
-};
 
-const submittedBadgeStyle: CSSProperties = {
-  padding: "10px 17px",
-  borderRadius: "6px",
-  background: "#2E7D32",
-  color: "#E6F4EA",
-  border: "1px solid #75B798",
-  fontWeight: 700,
-  fontSize: "14px",
-};
 
 // ============================================================
 // REVIEW TITLE

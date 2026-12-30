@@ -21,7 +21,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   try {
-    // Support GET and POST
+    // =====================================================
+    // CHECK REQUEST METHOD
+    // =====================================================
+
     if (req.method !== "GET" && req.method !== "POST") {
       return jsonResponse(
         { error: "Method not allowed" },
@@ -29,7 +32,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
       );
     }
 
-    // Verify signed-in user
+    // =====================================================
+    // VERIFY SIGNED-IN USER
+    // =====================================================
+
     const authHeader = req.headers.get("Authorization");
 
     if (!authHeader?.startsWith("Bearer ")) {
@@ -45,7 +51,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-    const authClient = createClient(supabaseUrl, anonKey);
+    const authClient = createClient(
+      supabaseUrl,
+      anonKey
+    );
 
     const { data: userData, error: authError } =
       await authClient.auth.getUser(token);
@@ -57,14 +66,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
       );
     }
 
-    // Server-side database client
+    // =====================================================
+    // SERVER-SIDE DATABASE CLIENT
+    // =====================================================
+
     const adminClient = createClient(
       supabaseUrl,
       serviceRoleKey
     );
 
     // =====================================================
-    // GET: Retrieve all registrations
+    // GET: RETRIEVE ALL REGISTRATIONS
     // =====================================================
 
     if (req.method === "GET") {
@@ -79,96 +91,104 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     // =====================================================
-    // POST: Read requested action
+    // POST: READ REQUESTED ACTION
     // =====================================================
 
     const body = await req.json();
     const action = body.action;
 
     const registrationId = Number(
-  body.registration_id ?? body.id
-);
+      body.registration_id ?? body.id
+    );
 
     // =====================================================
-// GET ALL AMENDMENTS FOR A REGISTRATION
-// =====================================================
+    // GET ALL AMENDMENTS FOR A REGISTRATION
+    // =====================================================
 
-if (action === "get_amendments") {
+    if (action === "get_amendments") {
+      if (
+        !Number.isSafeInteger(registrationId) ||
+        registrationId <= 0
+      ) {
+        return jsonResponse(
+          { error: "Invalid registration ID." },
+          400
+        );
+      }
 
-  if (!Number.isSafeInteger(registrationId) || registrationId <= 0) {
-    return jsonResponse(
-      { error: "Invalid registration ID." },
-      400
-    );
-  }
+      const { data, error } = await adminClient
+        .from("registration_amendments")
+        .select("*")
+        .eq("registration_id", registrationId)
+        .order("notified_date", { ascending: false });
 
-  const { data, error } = await adminClient
-    .from("registration_amendments")
-    .select("*")
-    .eq("registration_id", registrationId)
-    .order("notified_date", { ascending: false });
+      if (error) throw error;
 
-  if (error) throw error;
+      return jsonResponse(data || []);
+    }
 
-  return jsonResponse(data || []);
-}
-// =====================================================
-// GET ALL AMENDED BR RECORDS
-// =====================================================
+    // =====================================================
+    // GET ALL AMENDED BR RECORDS
+    // =====================================================
 
-if (action === "get_amended_records") {
-  // Get all amendment records
-  const { data: amendments, error: amendmentError } =
-    await adminClient
-      .from("registration_amendments")
-      .select("id, registration_id, notified_date")
-      .order("notified_date", { ascending: false });
+    if (action === "get_amended_records") {
+      const { data: amendments, error: amendmentError } =
+        await adminClient
+          .from("registration_amendments")
+          .select("id, registration_id, notified_date")
+          .order("notified_date", { ascending: false });
 
-  if (amendmentError) throw amendmentError;
+      if (amendmentError) throw amendmentError;
 
-  if (!amendments || amendments.length === 0) {
-    return jsonResponse([]);
-  }
+      if (!amendments || amendments.length === 0) {
+        return jsonResponse([]);
+      }
 
-  // Get the related registration numbers
-  const registrationIds = [
-    ...new Set(amendments.map((item) => item.registration_id)),
-  ];
+      const registrationIds = [
+        ...new Set(
+          amendments.map((item) => item.registration_id)
+        ),
+      ];
 
-  const { data: registrations, error: registrationError } =
-    await adminClient
-      .from("registrations")
-      .select("id, registration_no")
-      .in("id", registrationIds);
+      const { data: registrations, error: registrationError } =
+        await adminClient
+          .from("registrations")
+          .select("id, registration_no")
+          .in("id", registrationIds);
 
-  if (registrationError) throw registrationError;
+      if (registrationError) throw registrationError;
 
-  // Match registration numbers with amendment records
-  const registrationMap = new Map(
-    (registrations || []).map((item) => [
-      item.id,
-      item.registration_no,
-    ])
-  );
+      const registrationMap = new Map(
+        (registrations || []).map((item) => [
+          item.id,
+          item.registration_no,
+        ])
+      );
 
-  const result = amendments.map((item) => ({
-    id: item.id,
-    registration_id: item.registration_id,
-    registration_no:
-      registrationMap.get(item.registration_id) || "-",
-    notified_date: item.notified_date,
-  }));
+      const result = amendments.map((item) => ({
+        id: item.id,
+        registration_id: item.registration_id,
+        registration_no:
+          registrationMap.get(item.registration_id) || "-",
+        notified_date: item.notified_date,
+      }));
 
-  return jsonResponse(result);
-}
+      return jsonResponse(result);
+    }
 
     // =====================================================
     // GET ONE REGISTRATION
     // =====================================================
 
     if (action === "get_one") {
-      if (!Number.isSafeInteger(registrationId) || registrationId <= 0) {
-        return jsonResponse({ error: "Invalid registration ID." }, 400);
+      if (
+        !Number.isSafeInteger(registrationId) ||
+        registrationId <= 0
+      ) {
+        return jsonResponse(
+          { error: "Invalid registration ID." },
+          400
+        );
       }
 
       const { data: registration, error } = await adminClient
@@ -180,7 +200,10 @@ if (action === "get_amended_records") {
       if (error) throw error;
 
       if (!registration) {
-        return jsonResponse({ error: "Registration not found." }, 404);
+        return jsonResponse(
+          { error: "Registration not found." },
+          404
+        );
       }
 
       const { data: partners, error: partnerError } =
@@ -222,7 +245,10 @@ if (action === "get_amended_records") {
 
     if (action === "create_draft") {
       if (!body.payload) {
-        return jsonResponse({ error: "Registration data is required." }, 400);
+        return jsonResponse(
+          { error: "Registration data is required." },
+          400
+        );
       }
 
       const { data, error } = await adminClient.rpc(
@@ -235,7 +261,10 @@ if (action === "get_amended_records") {
 
       if (error) throw error;
 
-      return jsonResponse({ id: data, message: "Draft created successfully." });
+      return jsonResponse({
+        id: data,
+        message: "Draft created successfully.",
+      });
     }
 
     // =====================================================
@@ -243,12 +272,21 @@ if (action === "get_amended_records") {
     // =====================================================
 
     if (action === "update_draft") {
-      if (!Number.isSafeInteger(registrationId) || registrationId <= 0) {
-        return jsonResponse({ error: "Invalid registration ID." }, 400);
+      if (
+        !Number.isSafeInteger(registrationId) ||
+        registrationId <= 0
+      ) {
+        return jsonResponse(
+          { error: "Invalid registration ID." },
+          400
+        );
       }
 
       if (!body.payload) {
-        return jsonResponse({ error: "Registration data is required." }, 400);
+        return jsonResponse(
+          { error: "Registration data is required." },
+          400
+        );
       }
 
       const { data, error } = await adminClient.rpc(
@@ -261,18 +299,81 @@ if (action === "get_amended_records") {
 
       if (error) throw error;
 
-      return jsonResponse({ id: data, message: "Draft updated successfully." });
+      return jsonResponse({
+        id: data,
+        message: "Draft updated successfully.",
+      });
     }
 
     // =====================================================
     // SUBMIT REGISTRATION
+    // SAVE REGISTRATION NUMBER + FINAL SUBMISSION
     // =====================================================
 
     if (action === "submit") {
-      if (!Number.isSafeInteger(registrationId) || registrationId <= 0) {
-        return jsonResponse({ error: "Invalid registration ID." }, 400);
+      if (
+        !Number.isSafeInteger(registrationId) ||
+        registrationId <= 0
+      ) {
+        return jsonResponse(
+          { error: "Invalid registration ID." },
+          400
+        );
       }
 
+      // Read registration number entered in Review page
+      const registrationNo =
+        typeof body.registration_no === "string"
+          ? body.registration_no.trim()
+          : "";
+
+        // Validate registration number when provided
+if (
+  registrationNo &&
+  !/^[A-Za-z0-9/-]+$/.test(registrationNo)
+) {
+  return jsonResponse(
+    {
+      error:
+        "Registration number can contain only letters, numbers, / and -.",
+    },
+    400
+  );
+}
+
+      
+
+      // Confirm that registration exists
+      const { data: existingRegistration, error: fetchError } =
+        await adminClient
+          .from("registrations")
+          .select("id, status, registration_no")
+          .eq("id", registrationId)
+          .maybeSingle();
+
+      if (fetchError) throw fetchError;
+
+      if (!existingRegistration) {
+        return jsonResponse(
+          { error: "Registration not found." },
+          404
+        );
+      }
+
+      // Save the entered registration number before submission.
+      // If the textbox is empty, retain the existing DB value.
+      if (registrationNo) {
+        const { error: updateError } = await adminClient
+          .from("registrations")
+          .update({
+            registration_no: registrationNo,
+          })
+          .eq("id", registrationId);
+
+        if (updateError) throw updateError;
+      }
+
+      // Run the existing PostgreSQL submission function
       const { data, error } = await adminClient.rpc(
         "submit_registration",
         {
@@ -282,9 +383,20 @@ if (action === "get_amended_records") {
 
       if (error) throw error;
 
+      // Retrieve the final saved registration number
+      const { data: submittedRegistration, error: readError } =
+        await adminClient
+          .from("registrations")
+          .select("id, registration_no, status, submitted_at")
+          .eq("id", registrationId)
+          .single();
+
+      if (readError) throw readError;
+
       return jsonResponse({
         id: data,
         message: "Registration submitted successfully.",
+        registration: submittedRegistration,
       });
     }
 
@@ -293,8 +405,14 @@ if (action === "get_amended_records") {
     // =====================================================
 
     if (action === "delete_draft") {
-      if (!Number.isSafeInteger(registrationId) || registrationId <= 0) {
-        return jsonResponse({ error: "Invalid registration ID." }, 400);
+      if (
+        !Number.isSafeInteger(registrationId) ||
+        registrationId <= 0
+      ) {
+        return jsonResponse(
+          { error: "Invalid registration ID." },
+          400
+        );
       }
 
       const { data, error } = await adminClient.rpc(
@@ -313,82 +431,98 @@ if (action === "get_amended_records") {
     }
 
     // =====================================================
-// SAVE BR AMENDMENT NOTIFICATION DATE
-// =====================================================
+    // SAVE BR AMENDMENT NOTIFICATION DATE
+    // =====================================================
 
-if (action === "save_amendment") {
+    if (action === "save_amendment") {
+      if (
+        !Number.isSafeInteger(registrationId) ||
+        registrationId <= 0
+      ) {
+        return jsonResponse(
+          { error: "Invalid registration ID." },
+          400
+        );
+      }
 
-  if (!Number.isSafeInteger(registrationId) || registrationId <= 0) {
-    return jsonResponse(
-      { error: "Invalid registration ID." },
-      400
-    );
-  }
+      const notifiedDate = String(
+        body.notified_date || ""
+      );
 
-  const notifiedDate = String(body.notified_date || "");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(notifiedDate)) {
+        return jsonResponse(
+          {
+            error:
+              "Please provide a valid notification date.",
+          },
+          400
+        );
+      }
 
-  // Validate date format
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(notifiedDate)) {
-    return jsonResponse(
-      { error: "Please provide a valid notification date." },
-      400
-    );
-  }
+      const parsedDate = new Date(
+        `${notifiedDate}T00:00:00Z`
+      );
 
-  const parsedDate = new Date(`${notifiedDate}T00:00:00Z`);
+      if (
+        Number.isNaN(parsedDate.getTime()) ||
+        parsedDate.toISOString().slice(0, 10) !== notifiedDate
+      ) {
+        return jsonResponse(
+          { error: "Invalid notification date." },
+          400
+        );
+      }
 
-  if (
-    Number.isNaN(parsedDate.getTime()) ||
-    parsedDate.toISOString().slice(0, 10) !== notifiedDate
-  ) {
-    return jsonResponse(
-      { error: "Invalid notification date." },
-      400
-    );
-  }
+      const { data: registration, error: registrationError } =
+        await adminClient
+          .from("registrations")
+          .select("id, status")
+          .eq("id", registrationId)
+          .maybeSingle();
 
-  // Check the original registration
-  const { data: registration, error: registrationError } =
-    await adminClient
-      .from("registrations")
-      .select("id, status")
-      .eq("id", registrationId)
-      .maybeSingle();
+      if (registrationError) throw registrationError;
 
-  if (registrationError) throw registrationError;
+      if (!registration) {
+        return jsonResponse(
+          { error: "Registration not found." },
+          404
+        );
+      }
 
-  if (!registration) {
-    return jsonResponse(
-      { error: "Registration not found." },
-      404
-    );
-  }
+      if (
+        registration.status?.toUpperCase() !== "SUBMITTED"
+      ) {
+        return jsonResponse(
+          {
+            error:
+              "Only submitted registrations can have amendments.",
+          },
+          400
+        );
+      }
 
-  if (registration.status?.toUpperCase() !== "SUBMITTED") {
-    return jsonResponse(
-      { error: "Only submitted registrations can have amendments." },
-      400
-    );
-  }
+      const { data, error } = await adminClient
+        .from("registration_amendments")
+        .insert({
+          registration_id: registrationId,
+          notified_date: notifiedDate,
+          created_by: userData.user.id,
+        })
+        .select()
+        .single();
 
-  // Save amendment notification
-  const { data, error } = await adminClient
-    .from("registration_amendments")
-    .insert({
-      registration_id: registrationId,
-      notified_date: notifiedDate,
-      created_by: userData.user.id,
-    })
-    .select()
-    .single();
+      if (error) throw error;
 
-  if (error) throw error;
+      return jsonResponse({
+        message:
+          "Amendment notification saved successfully.",
+        amendment: data,
+      });
+    }
 
-  return jsonResponse({
-    message: "Amendment notification saved successfully.",
-    amendment: data,
-  });
-}
+    // =====================================================
+    // UNKNOWN ACTION
+    // =====================================================
 
     return jsonResponse(
       { error: `Unknown action: ${action}` },
@@ -396,13 +530,17 @@ if (action === "save_amendment") {
     );
 
   } catch (error) {
-    console.error("Registration function error:", error);
+    console.error(
+      "Registration function error:",
+      error
+    );
 
     return jsonResponse(
       {
-        error: error instanceof Error
-          ? error.message
-          : "Internal server error",
+        error:
+          error instanceof Error
+            ? error.message
+            : "Internal server error",
       },
       500
     );

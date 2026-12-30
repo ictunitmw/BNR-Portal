@@ -1,20 +1,7 @@
+
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-//import type { TDocumentDefinitions, Content } from "pdfmake/interfaces";
-//import pdfFonts from "../vfs_fonts_tamil";
-
-// ============================================================
-// TAMIL FONT REGISTRATION (applied inside handleDownloadPDF)
-// ============================================================
-
-
-
-// ============================================================
-// API
-// ============================================================
-
-
 
 // ============================================================
 // REGISTRATION INTERFACE
@@ -46,7 +33,7 @@ interface Registration {
 }
 
 // ============================================================
-// YEAR 2025 WHITELIST (must match Dashboard.tsx)
+// YEAR 2025 WHITELIST
 // ============================================================
 
 const YEAR_2025_REGISTRATION_NUMBERS: string[] = [
@@ -148,33 +135,48 @@ const FORCE_2026_Q3_SET = new Set(
 type YearClass = "2025" | "2026";
 type QuarterClass = "Q1" | "Q2" | "Q3" | "Q4";
 
-const classifyYear = (registrationNo: string | null | undefined): YearClass => {
+const classifyYear = (
+  registrationNo: string | null | undefined
+): YearClass => {
   if (!registrationNo) return "2026";
+
   const key = String(registrationNo).trim().toUpperCase();
+
   return YEAR_2025_SET.has(key) ? "2025" : "2026";
 };
 
 const getRecordDate = (reg: Registration): Date | null => {
-  const raw = reg.submitted_at || reg.created_at || reg.updated_at || null;
+  const raw =
+    reg.submitted_at ||
+    reg.created_at ||
+    reg.updated_at ||
+    null;
+
   if (!raw) return null;
+
   const d = new Date(raw);
+
   return isNaN(d.getTime()) ? null : d;
 };
 
 const classifyQuarter = (reg: Registration): QuarterClass => {
   if (reg.registration_no) {
     const key = String(reg.registration_no).trim().toUpperCase();
+
     if (FORCE_2026_Q2_SET.has(key)) return "Q2";
     if (FORCE_2026_Q3_SET.has(key)) return "Q3";
   }
 
   const date = getRecordDate(reg);
+
   if (!date) return "Q1";
 
   const month = date.getMonth();
+
   if (month >= 0 && month <= 2) return "Q1";
   if (month >= 3 && month <= 5) return "Q2";
   if (month >= 6 && month <= 8) return "Q3";
+
   return "Q4";
 };
 
@@ -185,21 +187,18 @@ const QUARTER_LABEL: Record<QuarterClass, string> = {
   Q4: "காலாண்டு 4 (அக்டோபர் - டிசம்பர்)",
 };
 
-const QUARTER_ORDER: QuarterClass[] = ["Q1", "Q2", "Q3", "Q4"];
+const QUARTER_ORDER: QuarterClass[] = [
+  "Q1",
+  "Q2",
+  "Q3",
+  "Q4",
+];
 
 // ============================================================
 // REPORT MODES
 // ============================================================
 
 type ReportMode = "quarterly" | "gn" | "yearly";
-
-// ============================================================
-// PDF HELPERS
-// ============================================================
-
-
-
-  
 
 // ============================================================
 // COMPONENT
@@ -214,17 +213,11 @@ export default function ReportsPage() {
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  //const [downloading, setDownloading] = useState(false);
 
   const [selectedYear, setSelectedYear] = useState<YearClass>("2026");
   const [selectedGN, setSelectedGN] = useState<string>("ALL");
   const [mode, setMode] = useState<ReportMode>("quarterly");
 
-  // ==========================================================
-  // FETCH
-  // ==========================================================
-
-  
   // ==========================================================
   // FETCH REGISTRATIONS FROM SUPABASE
   // ==========================================================
@@ -256,14 +249,12 @@ export default function ReportsPage() {
           "Production report records loaded:",
           data.length
         );
-
       } catch (err) {
         console.error("Report loading error:", err);
 
         setError(
           "Unable to load registration data from Supabase."
         );
-
       } finally {
         setLoading(false);
       }
@@ -272,25 +263,35 @@ export default function ReportsPage() {
     load();
   }, []);
 
-
   // ==========================================================
-  // DERIVED
+  // DERIVED DATA
   // ==========================================================
 
   const availableGNs = useMemo(() => {
     const set = new Set<string>();
+
     registrations.forEach((r) => {
-      if (r.gn_division) set.add(r.gn_division.trim());
+      if (r.gn_division) {
+        set.add(r.gn_division.trim());
+      }
     });
+
     return Array.from(set).sort();
   }, [registrations]);
 
   const filteredByYearGN = useMemo(() => {
     return registrations.filter((r) => {
       const y = classifyYear(r.registration_no);
+
       if (y !== selectedYear) return false;
-      if (selectedGN !== "ALL" && (r.gn_division || "").trim() !== selectedGN)
+
+      if (
+        selectedGN !== "ALL" &&
+        (r.gn_division || "").trim() !== selectedGN
+      ) {
         return false;
+      }
+
       return true;
     });
   }, [registrations, selectedYear, selectedGN]);
@@ -302,21 +303,29 @@ export default function ReportsPage() {
       Q3: [],
       Q4: [],
     };
+
     filteredByYearGN.forEach((r) => {
       acc[classifyQuarter(r)].push(r);
     });
+
     return acc;
   }, [filteredByYearGN]);
 
   const gnGrouped = useMemo(() => {
     const map: Record<string, Registration[]> = {};
+
     filteredByYearGN.forEach((r) => {
-      const key = (r.gn_division || "UNSPECIFIED").trim() || "UNSPECIFIED";
+      const key =
+        (r.gn_division || "UNSPECIFIED").trim() ||
+        "UNSPECIFIED";
+
       if (!map[key]) map[key] = [];
+
       map[key].push(r);
     });
 
     const sortedKeys = Object.keys(map).sort();
+
     const orderedKeys =
       selectedGN !== "ALL"
         ? [
@@ -325,26 +334,37 @@ export default function ReportsPage() {
           ]
         : sortedKeys;
 
-    return orderedKeys.map((k) => ({ gn: k, items: map[k] }));
+    return orderedKeys.map((k) => ({
+      gn: k,
+      items: map[k],
+    }));
   }, [filteredByYearGN, selectedGN]);
 
   const yearlySummary = useMemo(() => {
-    const map: Record<YearClass, number> = { "2025": 0, "2026": 0 };
+    const map: Record<YearClass, number> = {
+      "2025": 0,
+      "2026": 0,
+    };
+
     registrations.forEach((r) => {
       map[classifyYear(r.registration_no)] += 1;
     });
+
     return (["2025", "2026"] as YearClass[])
       .filter((y) => map[y] > 0)
-      .map((y) => ({ year: y, count: map[y] }));
+      .map((y) => ({
+        year: y,
+        count: map[y],
+      }));
   }, [registrations]);
 
   // ==========================================================
-  // PRINT & PDF
+  // PRINT / DOWNLOAD PDF
   // ==========================================================
 
-  const handlePrint = () => window.print();
-
-  
+  const handlePrint = () => {
+    window.print();
+  };
 
   // ==========================================================
   // RENDER
@@ -352,12 +372,13 @@ export default function ReportsPage() {
 
   return (
     <div style={pageStyle}>
-      {/* HEADER */}
+      {/* OFFICE HEADER */}
+
       <header
         className="reports-header no-print"
         style={{
           background:
-  "linear-gradient(135deg, #542337 0%, #713247 55%, #3F1B29 100%)",
+            "linear-gradient(135deg, #542337 0%, #713247 55%, #3F1B29 100%)",
           borderBottom: "3px solid #C9A227",
           padding: "18px 25px",
         }}
@@ -375,10 +396,17 @@ export default function ReportsPage() {
             <img
               src="/images/government-logo.png"
               alt="Government Logo"
-              style={{ width: "72px", height: "72px", objectFit: "contain" }}
-              onError={(e) => (e.currentTarget.style.display = "none")}
+              style={{
+                width: "72px",
+                height: "72px",
+                objectFit: "contain",
+              }}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
             />
           </div>
+
           <div style={headerLogoStyle}>
             <img
               src="/images/office_logo.jpg"
@@ -390,13 +418,23 @@ export default function ReportsPage() {
                 borderRadius: "50%",
                 transform: "scale(2.1)",
               }}
-              onError={(e) => (e.currentTarget.style.display = "none")}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
             />
           </div>
+
           <div style={{ flex: 1 }}>
-            <div style={{ color: "#FFFFFF", fontWeight: 700, fontSize: "19px" }}>
+            <div
+              style={{
+                color: "#FFFFFF",
+                fontWeight: 700,
+                fontSize: "19px",
+              }}
+            >
               மண்முனை மேற்கு பிரதேச செயலகம்
             </div>
+
             <div
               style={{
                 color: "#D4AF37",
@@ -407,6 +445,7 @@ export default function ReportsPage() {
             >
               මන්මුනේ බටහිර ප්‍රාදේශීය ලේකම් කාර්යාලය
             </div>
+
             <div
               style={{
                 color: "#FFFFFF",
@@ -417,6 +456,7 @@ export default function ReportsPage() {
             >
               Manmunai West Divisional Secretariat
             </div>
+
             <div
               style={{
                 color: "#D4AF37",
@@ -428,6 +468,7 @@ export default function ReportsPage() {
               BUSINESS NAME REGISTRATION · BNR PORTAL
             </div>
           </div>
+
           <div
             style={{
               display: "flex",
@@ -436,10 +477,25 @@ export default function ReportsPage() {
               gap: "8px",
             }}
           >
-            <div style={{ color: "#ffffff", fontSize: "13px" }}>Logged in as</div>
-            <div style={{ color: "#D4AF37", fontWeight: 700, fontSize: "15px" }}>
+            <div
+              style={{
+                color: "#ffffff",
+                fontSize: "13px",
+              }}
+            >
+              Logged in as
+            </div>
+
+            <div
+              style={{
+                color: "#D4AF37",
+                fontWeight: 700,
+                fontSize: "15px",
+              }}
+            >
               {username}
             </div>
+
             <button
               onClick={() => {
                 localStorage.removeItem("isLoggedIn");
@@ -464,24 +520,39 @@ export default function ReportsPage() {
         </div>
       </header>
 
-      {/* ACTION BAR */}
-      <div className="no-print" style={actionBarStyle}>
-        <button onClick={() => navigate("/dashboard")} style={secondaryButtonStyle}>
-          ← Dashboard
+      {/* =====================================================
+          NAVIGATION TABS — DIRECTLY UNDER HEADER
+      ===================================================== */}
+
+      <div className="reports-navigation no-print">
+        <button
+          type="button"
+          onClick={() => navigate("/dashboard")}
+          className="reports-tab reports-dashboard-tab"
+        >
+          ← Back to Dashboard
         </button>
-        <button onClick={handlePrint} style={secondaryButtonStyle}>
-          🖨 Print / ↓ Download PDF
+
+        <button
+          type="button"
+          onClick={handlePrint}
+          className="reports-tab reports-print-tab"
+        >
+          🖨 Print / Download PDF
         </button>
-        
       </div>
 
       {/* FILTERS */}
+
       <div className="no-print" style={filtersWrapperStyle}>
         <div style={filterGroupStyle}>
           <label style={filterLabelStyle}>Year</label>
+
           <select
             value={selectedYear}
-            onChange={(e) => setSelectedYear(e.target.value as YearClass)}
+            onChange={(e) =>
+              setSelectedYear(e.target.value as YearClass)
+            }
             style={filterInputStyle}
           >
             <option value="2025">2025</option>
@@ -491,12 +562,14 @@ export default function ReportsPage() {
 
         <div style={filterGroupStyle}>
           <label style={filterLabelStyle}>GN Division</label>
+
           <select
             value={selectedGN}
             onChange={(e) => setSelectedGN(e.target.value)}
             style={filterInputStyle}
           >
-            <option value="ALL">All GN Divisions</option>
+            <option value="ALL">அனைத்தும்</option>
+
             {availableGNs.map((g) => (
               <option key={g} value={g}>
                 {g}
@@ -507,48 +580,99 @@ export default function ReportsPage() {
 
         <div style={filterGroupStyle}>
           <label style={filterLabelStyle}>Report Type</label>
+
           <select
             value={mode}
-            onChange={(e) => setMode(e.target.value as ReportMode)}
+            onChange={(e) =>
+              setMode(e.target.value as ReportMode)
+            }
             style={filterInputStyle}
           >
-            <option value="quarterly">Quarterly Report</option>
-            <option value="gn">GN Division Report</option>
-            <option value="yearly">Yearly Summary</option>
+            <option value="quarterly">காலாண்டு அறிக்கை</option>
+            <option value="gn">கிராம அலுவலர் பிரிவு அறிக்கை</option>
+            <option value="yearly">வருடாந்த அறிக்கைச் சுருக்கம்</option>
           </select>
         </div>
       </div>
 
       {/* REPORT */}
+
       <main style={mainStyle}>
-        <div ref={reportRef} className="report-print-area" style={reportAreaStyle}>
-          <div style={{ textAlign: "center", marginBottom: "20px" }}>
-            <div style={{ fontSize: "20px", fontWeight: 700, color: "#713247" }}>
+        <div
+          ref={reportRef}
+          className="report-print-area"
+          style={reportAreaStyle}
+        >
+          <div
+            style={{
+              textAlign: "center",
+              marginBottom: "20px",
+            }}
+          >
+            <div
+              style={{
+                fontSize: "20px",
+                fontWeight: 700,
+                color: "#713247",
+              }}
+            >
               Business Name Registration – Report
             </div>
-            <div style={{ fontSize: "14px", color: "#444", marginTop: "4px" }}>
+
+            <div
+              style={{
+                fontSize: "14px",
+                color: "#444",
+                marginTop: "4px",
+              }}
+            >
               Year: <strong>{selectedYear}</strong> · GN Division:{" "}
-              <strong>{selectedGN === "ALL" ? "All" : selectedGN}</strong> ·{" "}
-              {mode === "quarterly" && "Quarterly Breakdown"}
-              {mode === "gn" && "GN Division Breakdown"}
-              {mode === "yearly" && "Yearly Summary"}
+              <strong>
+                {selectedGN === "ALL" ? "All" : selectedGN}
+              </strong>{" "}
+              ·
+              {mode === "quarterly" && " Quarterly Breakdown"}
+              {mode === "gn" && " GN Division Breakdown"}
+              {mode === "yearly" && " Yearly Summary"}
             </div>
-            <div style={{ fontSize: "12px", color: "#666", marginTop: "2px" }}>
+
+            <div
+              style={{
+                fontSize: "12px",
+                color: "#666",
+                marginTop: "2px",
+              }}
+            >
               Generated on {new Date().toLocaleString()}
             </div>
           </div>
 
-          {loading && <div style={infoStyle}>Loading registrations…</div>}
-          {error && <div style={errorStyle}>{error}</div>}
+          {loading && (
+            <div style={infoStyle}>
+              Loading registrations…
+            </div>
+          )}
+
+          {error && (
+            <div style={errorStyle}>
+              {error}
+            </div>
+          )}
 
           {!loading && !error && mode === "quarterly" && (
             <>
               <div style={summaryGridStyle}>
                 {QUARTER_ORDER.map((q) => (
                   <div key={q} style={summaryCardStyle}>
-                    <div style={{ fontSize: "12px", color: "#666" }}>
+                    <div
+                      style={{
+                        fontSize: "12px",
+                        color: "#666",
+                      }}
+                    >
                       {QUARTER_LABEL[q]}
                     </div>
+
                     <div
                       style={{
                         fontSize: "26px",
@@ -564,12 +688,17 @@ export default function ReportsPage() {
 
               {QUARTER_ORDER.map((q) => {
                 const rows = registrationsByQuarter[q];
+
                 return (
-                  <section key={q} style={{ marginTop: "25px" }}>
+                  <section
+                    key={q}
+                    style={{ marginTop: "25px" }}
+                  >
                     <h3 style={sectionHeadingStyle}>
                       {QUARTER_LABEL[q]} — {rows.length} registration
                       {rows.length !== 1 ? "s" : ""}
                     </h3>
+
                     {rows.length === 0 ? (
                       <div style={emptyStyle}>
                         No registrations in this quarter.
@@ -595,7 +724,8 @@ export default function ReportsPage() {
                     key={group.gn}
                     style={{
                       marginTop: "20px",
-                      ...(selectedGN !== "ALL" && group.gn === selectedGN
+                      ...(selectedGN !== "ALL" &&
+                      group.gn === selectedGN
                         ? {
                             borderLeft: "4px solid #C9A227",
                             paddingLeft: "10px",
@@ -607,6 +737,7 @@ export default function ReportsPage() {
                       {group.gn} — {group.items.length} registration
                       {group.items.length !== 1 ? "s" : ""}
                     </h3>
+
                     <RegistrationTable items={group.items} />
                   </section>
                 ))
@@ -618,10 +749,21 @@ export default function ReportsPage() {
             <table style={tableStyle}>
               <thead>
                 <tr>
-                  <th style={{ ...thStyle, width: "30%" }}>Year</th>
-                  <th style={thStyle}>Total Registrations</th>
+                  <th
+                    style={{
+                      ...thStyle,
+                      width: "30%",
+                    }}
+                  >
+                    Year
+                  </th>
+
+                  <th style={thStyle}>
+                    Total Registrations
+                  </th>
                 </tr>
               </thead>
+
               <tbody>
                 {yearlySummary.length === 0 ? (
                   <tr>
@@ -632,8 +774,21 @@ export default function ReportsPage() {
                 ) : (
                   yearlySummary.map((row) => (
                     <tr key={row.year}>
-                      <td style={{ ...tdStyle, fontWeight: 700 }}>{row.year}</td>
-                      <td style={{ ...tdStyle, textAlign: "center" }}>
+                      <td
+                        style={{
+                          ...tdStyle,
+                          fontWeight: 700,
+                        }}
+                      >
+                        {row.year}
+                      </td>
+
+                      <td
+                        style={{
+                          ...tdStyle,
+                          textAlign: "center",
+                        }}
+                      >
                         {row.count}
                       </td>
                     </tr>
@@ -646,40 +801,137 @@ export default function ReportsPage() {
       </main>
 
       {/* FOOTER */}
-      <footer className="no-print" style={screenFooterStyle}>
+
+      <footer
+        className="no-print"
+        style={screenFooterStyle}
+      >
         <div style={footerLogoRowStyle}>
           <img
             src="/images/government-logo.png"
             alt="Government Logo"
             style={footerGovernmentLogoStyle}
-            onError={(e) => (e.currentTarget.style.display = "none")}
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
           />
+
           <img
             src="/images/office_logo.jpg"
             alt="Office Logo"
             style={footerOfficeLogoStyle}
-            onError={(e) => (e.currentTarget.style.display = "none")}
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
           />
         </div>
+
         <div style={footerOfficeNameStyle}>
           Divisional Secretariat - Manmunai West
         </div>
+
         <div style={footerDevelopedStyle}>
-          Developed by <span style={footerICTStyle}>ICT Unit</span>
+          Developed by{" "}
+          <span style={footerICTStyle}>
+            ICT Unit
+          </span>
         </div>
+
         <div style={footerCopyrightStyle}>
           © Divisional Secretariat Manmunai West
         </div>
       </footer>
 
-      {/* PRINT CSS */}
+      {/* PRINT AND NAVIGATION CSS */}
+
       <style>
         {`
+          /* NAVIGATION TABS */
+
+          .reports-navigation {
+            width: 100%;
+            display: flex;
+            align-items: stretch;
+            gap: 0;
+            padding: 0;
+            margin: 0;
+            background-color: #C9A227;
+            box-sizing: border-box;
+          }
+
+          .reports-tab {
+            flex: 1;
+            min-width: 0;
+            min-height: 50px;
+            border: none;
+            border-radius: 0;
+            padding: 14px 18px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: Arial, Helvetica, sans-serif;
+            cursor: pointer;
+            transition: background-color 0.2s ease,
+                        color 0.2s ease;
+          }
+
+          .reports-dashboard-tab {
+            background-color: #CCA0A0;
+            color: #713247;
+          }
+
+          .reports-dashboard-tab:hover {
+            background-color: #b98591;
+            color: #713247;
+          }
+
+          .reports-print-tab {
+            background-color: #290ab3;
+            color: #FFFFFF;
+          }
+
+          .reports-print-tab:hover {
+            background-color: #713247;
+            color: #FFFFFF;
+          }
+
+          /* MOBILE RESPONSIVE */
+
+          @media screen and (max-width: 700px) {
+            .reports-navigation {
+              flex-wrap: wrap;
+            }
+
+            .reports-tab {
+              flex: 1 1 50%;
+              padding: 12px 8px;
+              font-size: 12px;
+            }
+          }
+
+          /* PRINT SETTINGS */
+
           @media print {
-            @page { size: A4 portrait; margin: 12mm; }
-            html, body { margin: 0 !important; padding: 0 !important; background: white !important; }
-            body * { visibility: hidden; }
-            .report-print-area, .report-print-area * { visibility: visible; }
+            @page {
+              size: A4 portrait;
+              margin: 12mm;
+            }
+
+            html,
+            body {
+              margin: 0 !important;
+              padding: 0 !important;
+              background: white !important;
+            }
+
+            body * {
+              visibility: hidden;
+            }
+
+            .report-print-area,
+            .report-print-area * {
+              visibility: visible;
+            }
+
             .report-print-area {
               position: absolute;
               left: 0;
@@ -689,9 +941,18 @@ export default function ReportsPage() {
               box-shadow: none !important;
               border: none !important;
             }
-            .no-print { display: none !important; }
-            .report-print-area table { page-break-inside: auto; }
-            .report-print-area tr { page-break-inside: avoid; }
+
+            .no-print {
+              display: none !important;
+            }
+
+            .report-print-area table {
+              page-break-inside: auto;
+            }
+
+            .report-print-area tr {
+              page-break-inside: avoid;
+            }
           }
         `}
       </style>
@@ -703,9 +964,18 @@ export default function ReportsPage() {
 // SUB-TABLE
 // ============================================================
 
-function RegistrationTable({ items }: { items: Registration[] }) {
+function RegistrationTable({
+  items,
+}: {
+  items: Registration[];
+}) {
   return (
-    <div style={{ width: "100%", overflowX: "auto" }}>
+    <div
+      style={{
+        width: "100%",
+        overflowX: "auto",
+      }}
+    >
       <table style={tableStyle}>
         <thead>
           <tr>
@@ -718,18 +988,45 @@ function RegistrationTable({ items }: { items: Registration[] }) {
             <th style={{ ...thStyle, width: "20%" }}>Date</th>
           </tr>
         </thead>
+
         <tbody>
           {items.map((r, i) => (
             <tr key={r.id}>
-              <td style={{ ...tdStyle, textAlign: "center" }}>{i + 1}</td>
-              <td style={{ ...tdStyle, textAlign: "center" }}>
+              <td
+                style={{
+                  ...tdStyle,
+                  textAlign: "center",
+                }}
+              >
+                {i + 1}
+              </td>
+
+              <td
+                style={{
+                  ...tdStyle,
+                  textAlign: "center",
+                }}
+              >
                 {r.gn_division || "-"}
               </td>
-              <td style={tdStyle}>{r.individual_name || "-"}</td>
-              <td style={{ ...tdStyle, textAlign: "center" }}>
+
+              <td style={tdStyle}>
+                {r.individual_name || "-"}
+              </td>
+
+              <td
+                style={{
+                  ...tdStyle,
+                  textAlign: "center",
+                }}
+              >
                 {r.nic || "-"}
               </td>
-              <td style={tdStyle}>{r.business_name || "-"}</td>
+
+              <td style={tdStyle}>
+                {r.business_name || "-"}
+              </td>
+
               <td
                 style={{
                   ...tdStyle,
@@ -740,8 +1037,15 @@ function RegistrationTable({ items }: { items: Registration[] }) {
               >
                 {r.registration_no || "-"}
               </td>
-              <td style={{ ...tdStyle, textAlign: "center" }}>
-                {(r.submitted_at || r.created_at || "").substring(0, 10) || "-"}
+
+              <td
+                style={{
+                  ...tdStyle,
+                  textAlign: "center",
+                }}
+              >
+                {(r.submitted_at || r.created_at || "")
+                  .substring(0, 10) || "-"}
               </td>
             </tr>
           ))}
@@ -776,48 +1080,19 @@ const headerLogoStyle: CSSProperties = {
   flexShrink: 0,
 };
 
-const actionBarStyle: CSSProperties = {
-  width: "100%",
-  boxSizing: "border-box",
-  padding: "14px 24px",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: "10px",
-  flexWrap: "wrap",
-  background: "#e9d2db",
-  
-  
-};
-
-const baseButtonStyle: CSSProperties = {
-  border: "none",
-  borderRadius: "6px",
-  padding: "10px 17px",
-  fontSize: "14px",
-  fontWeight: 600,
-  cursor: "pointer",
-  fontFamily: "Arial, Helvetica, sans-serif",
-};
-
-const secondaryButtonStyle: CSSProperties = {
-  ...baseButtonStyle,
-  background: "#713247",
-  color: "#FFFFFF",
-};
-
-
+// FILTERS
 
 const filtersWrapperStyle: CSSProperties = {
   width: "100%",
-  maxWidth: "1200px",
-  margin: "18px auto 0",
-  padding: "0 20px",
-  display: "flex",
-  gap: "18px",
-  flexWrap: "wrap",
-  alignItems: "flex-end",
-  boxSizing: "border-box",
+    maxWidth: "1200px",
+    margin: "18px auto 0",
+    padding: "0 20px",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "flex-end",
+    gap: "25px",
+    flexWrap: "wrap",
+    boxSizing: "border-box",
 };
 
 const filterGroupStyle: CSSProperties = {
@@ -828,20 +1103,31 @@ const filterGroupStyle: CSSProperties = {
 };
 
 const filterLabelStyle: CSSProperties = {
-  fontSize: "12px",
-  fontWeight: 700,
-  color: "#713247",
+    display: "block",
+    fontSize: "14px",
+    fontWeight: 600,
+    color: "#542337",
+    marginBottom: "8px",
+    textAlign: "center",
+    lineHeight: "1.4",
 };
 
 const filterInputStyle: CSSProperties = {
-  padding: "9px 12px",
-  border: "1px solid #C9A227",
-  borderRadius: "6px",
-  background: "#FFFFFF",
-  fontSize: "14px",
-  color: "#333",
-  fontFamily: "Arial, Helvetica, sans-serif",
+  width: "220px",
+    height: "42px",
+    padding: "0 12px",
+    fontSize: "14px",
+    fontFamily: "inherit",
+    color: "#333",
+    border: "1px solid #C9A227",
+    borderRadius: "5px",
+    backgroundColor: "#fff",
+    boxSizing: "border-box",
+    textAlign: "center",
+    outline: "none",
 };
+
+// MAIN REPORT
 
 const mainStyle: CSSProperties = {
   flex: 1,
@@ -860,6 +1146,8 @@ const reportAreaStyle: CSSProperties = {
   boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
   boxSizing: "border-box",
 };
+
+// SUMMARY
 
 const summaryGridStyle: CSSProperties = {
   display: "grid",
@@ -885,6 +1173,8 @@ const sectionHeadingStyle: CSSProperties = {
   paddingBottom: "6px",
 };
 
+// TABLE
+
 const tableStyle: CSSProperties = {
   width: "100%",
   borderCollapse: "collapse",
@@ -908,6 +1198,8 @@ const tdStyle: CSSProperties = {
   verticalAlign: "top",
   color: "#333",
 };
+
+// MESSAGES
 
 const emptyStyle: CSSProperties = {
   padding: "20px",
@@ -935,6 +1227,8 @@ const errorStyle: CSSProperties = {
   fontSize: "14px",
   margin: "10px 0",
 };
+
+// FOOTER
 
 const screenFooterStyle: CSSProperties = {
   background: "linear-gradient(135deg, #542337 0%, #3F1B29 100%)",

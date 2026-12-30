@@ -1104,7 +1104,7 @@ const Dashboard: React.FC = () => {
                                 <button
                                     onClick={handleRefresh}
                                     style={{
-                                        backgroundColor: "#713247",
+                                        backgroundColor: "#3c7132",
                                         color: "#ffffff",
                                         border: "none",
                                         borderRadius: "6px",
@@ -1116,7 +1116,7 @@ const Dashboard: React.FC = () => {
                                         fontFamily: "Arial, Helvetica, sans-serif",
                                     }}
                                 >
-                                    Refresh
+                                    ↻ Refresh
                                 </button>
 
                                 {/* YEAR FILTER */}

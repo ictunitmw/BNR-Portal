@@ -20,6 +20,8 @@ const SentSMSHistory: React.FC = () => {
     const [error, setError] = useState("");
     const [search, setSearch] = useState("");
 
+    // PAGE STYLE
+
     const pageStyle: React.CSSProperties = {
         minHeight: "100vh",
         background: "#e9d2db",
@@ -30,14 +32,18 @@ const SentSMSHistory: React.FC = () => {
         boxSizing: "border-box",
     };
 
+    // MAIN CONTENT CONTAINER
+
     const containerStyle: React.CSSProperties = {
         maxWidth: "1100px",
-        margin: "20px auto",
+        margin: "25px auto",
         padding: "25px",
         backgroundColor: "#FFFFFF",
         borderRadius: "12px",
         boxShadow: "0 3px 12px rgba(0,0,0,0.08)",
     };
+
+    // PAGE HEADING
 
     const headingStyle: React.CSSProperties = {
         color: "#713247",
@@ -46,16 +52,22 @@ const SentSMSHistory: React.FC = () => {
         marginBottom: "8px",
     };
 
-    const buttonStyle: React.CSSProperties = {
-        backgroundColor: "#713247",
-        color: "#FFFFFF",
+    // NAVIGATION TAB STYLE
+
+    const navigationTabStyle: React.CSSProperties = {
+        flex: "1 1 0",
+        minWidth: 0,
+        padding: "15px 18px",
         border: "none",
-        padding: "10px 18px",
-        borderRadius: "6px",
-        cursor: "pointer",
+        borderRadius: "5px 5px 0 0",
         fontSize: "14px",
-        fontWeight: "bold",
+        fontWeight: 900,
+        textAlign: "center",
+        cursor: "pointer",
+        transition: "all 0.2s ease",
     };
+
+    // FETCH SMS HISTORY
 
     const fetchHistory = async () => {
         try {
@@ -85,6 +97,7 @@ const SentSMSHistory: React.FC = () => {
             }
 
             setRecords((data || []) as SMSRecord[]);
+
         } catch (err) {
             console.error("SMS history error:", err);
 
@@ -93,14 +106,19 @@ const SentSMSHistory: React.FC = () => {
                     ? err.message
                     : "Unable to load SMS history."
             );
+
         } finally {
             setLoading(false);
         }
     };
 
+    // LOAD HISTORY WHEN PAGE OPENS
+
     useEffect(() => {
         fetchHistory();
     }, []);
+
+    // NOTIFICATION CATEGORY
 
     const getCategoryName = (type: string) => {
         switch (type) {
@@ -130,6 +148,8 @@ const SentSMSHistory: React.FC = () => {
         }
     };
 
+    // DATE FORMAT
+
     const formatDate = (dateValue: string) => {
         return new Date(dateValue).toLocaleDateString("en-GB", {
             day: "2-digit",
@@ -137,6 +157,8 @@ const SentSMSHistory: React.FC = () => {
             year: "numeric",
         });
     };
+
+    // TIME FORMAT
 
     const formatTime = (dateValue: string) => {
         return new Date(dateValue).toLocaleTimeString("en-LK", {
@@ -146,6 +168,8 @@ const SentSMSHistory: React.FC = () => {
             hour12: true,
         });
     };
+
+    // SEARCH FILTER
 
     const filteredRecords = records.filter((record) => {
         const searchValue = search.toLowerCase();
@@ -158,8 +182,10 @@ const SentSMSHistory: React.FC = () => {
             record.recipient_mobile
                 .toLowerCase()
                 .includes(searchValue) ||
+
             category.english.toLowerCase()
                 .includes(searchValue) ||
+
             category.tamil.includes(search)
         );
     });
@@ -167,7 +193,9 @@ const SentSMSHistory: React.FC = () => {
     return (
         <div style={pageStyle}>
 
+            {/* ====================================== */}
             {/* OFFICE HEADER */}
+            {/* ====================================== */}
 
             <header
                 style={{
@@ -188,6 +216,9 @@ const SentSMSHistory: React.FC = () => {
                         gap: "22px",
                     }}
                 >
+
+                    {/* GOVERNMENT LOGO */}
+
                     <div
                         style={{
                             width: "82px",
@@ -212,6 +243,8 @@ const SentSMSHistory: React.FC = () => {
                             }}
                         />
                     </div>
+
+                    {/* OFFICE LOGO */}
 
                     <div
                         style={{
@@ -240,7 +273,10 @@ const SentSMSHistory: React.FC = () => {
                         />
                     </div>
 
+                    {/* OFFICE NAME */}
+
                     <div style={{ flex: 1 }}>
+
                         <div
                             style={{
                                 color: "#FFFFFF",
@@ -283,47 +319,100 @@ const SentSMSHistory: React.FC = () => {
                         >
                             BUSINESS NAME REGISTRATION · BNR PORTAL
                         </div>
+
                     </div>
                 </div>
             </header>
 
+            {/* ====================================== */}
+            {/* FULL WIDTH NAVIGATION TABS */}
+            {/* DIRECTLY UNDER OFFICE HEADER */}
+            {/* ====================================== */}
+
+            <div
+                style={{
+                    display: "flex",
+                    width: "100%",
+                    margin: 0,
+                    padding: 0,
+                    gap: 0,
+                    boxSizing: "border-box",
+                }}
+            >
+
+                {/* BACK TAB */}
+
+                <button
+                    type="button"
+                    onClick={() => navigate(-1)}
+                    style={{
+                        ...navigationTabStyle,
+                        backgroundColor: "#cca0a0",
+                        color: "#713247",
+                    }}
+                    onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = "#b98591";
+                    }}
+                    onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = "#cca0a0";
+                    }}
+                >
+                    ← Back
+                </button>
+
+                {/* REFRESH HISTORY TAB */}
+
+                <button
+                    type="button"
+                    onClick={fetchHistory}
+                    disabled={loading}
+                    style={{
+                        ...navigationTabStyle,
+                        backgroundColor: "#1d8a13",
+                        color: "#542337",
+                        opacity: loading ? 0.6 : 1,
+                        cursor: loading
+                            ? "not-allowed"
+                            : "pointer",
+                    }}
+                    onMouseEnter={(e) => {
+                        if (!loading) {
+                            e.currentTarget.style.backgroundColor = "#1d8a13";
+                        }
+                    }}
+                    onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = "#1d8a13";
+                    }}
+                >
+                    ↻ Refresh History
+                </button>
+
+            </div>
+
+            {/* ====================================== */}
             {/* PAGE CONTENT */}
+            {/* ====================================== */}
 
             <div style={containerStyle}>
 
-                <div
-                    style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        flexWrap: "wrap",
-                        gap: "12px",
-                        marginBottom: "20px",
-                    }}
-                >
-                    <div>
-                        <h2 style={headingStyle}>
-                            Sent SMS History
-                        </h2>
+                {/* PAGE TITLE */}
 
-                        <p
-                            style={{
-                                color: "#777",
-                                fontSize: "13px",
-                                margin: 0,
-                            }}
-                        >
-                            அனுப்பப்பட்ட குறுஞ்செய்திகளின் விபரங்கள்
-                        </p>
-                    </div>
+                <div style={{ marginBottom: "20px" }}>
 
-                    <button
-                        type="button"
-                        onClick={() => navigate(-1)}
-                        style={buttonStyle}
+                    <h2 style={headingStyle}>
+                        Sent SMS History
+                    </h2>
+
+                    <p
+                        style={{
+                            color: "#777",
+                            fontSize: "13px",
+                            margin: 0,
+                        }}
                     >
-                        Back
-                    </button>
+                        அனுப்பப்பட்ட குறுஞ்செய்திகளின் விபரங்கள்
+                    </p>
+
                 </div>
 
                 {/* SEARCH */}
@@ -360,7 +449,12 @@ const SentSMSHistory: React.FC = () => {
                 {/* LOADING */}
 
                 {loading && (
-                    <p style={{ textAlign: "center", color: "#666" }}>
+                    <p
+                        style={{
+                            textAlign: "center",
+                            color: "#666",
+                        }}
+                    >
                         Loading sent messages...
                     </p>
                 )}
@@ -383,7 +477,17 @@ const SentSMSHistory: React.FC = () => {
                             <button
                                 type="button"
                                 onClick={fetchHistory}
-                                style={buttonStyle}
+                                disabled={loading}
+                                style={{
+                                    backgroundColor: "#713247",
+                                    color: "#FFFFFF",
+                                    border: "none",
+                                    padding: "10px 18px",
+                                    borderRadius: "6px",
+                                    cursor: "pointer",
+                                    fontSize: "14px",
+                                    fontWeight: "bold",
+                                }}
                             >
                                 Try Again
                             </button>
@@ -391,17 +495,19 @@ const SentSMSHistory: React.FC = () => {
                     </div>
                 )}
 
-                {/* TABLE */}
+                {/* ====================================== */}
+                {/* SMS HISTORY TABLE */}
+                {/* ====================================== */}
 
                 {!loading && !error && (
                     <div style={{ overflowX: "auto" }}>
+
                         <table
                             style={{
                                 width: "100%",
                                 borderCollapse: "collapse",
                                 minWidth: "750px",
                                 fontSize: "13px",
-                                
                             }}
                         >
                             <thead>
@@ -435,6 +541,7 @@ const SentSMSHistory: React.FC = () => {
                             </thead>
 
                             <tbody>
+
                                 {filteredRecords.map((record, index) => {
                                     const category = getCategoryName(
                                         record.notification_type
@@ -450,15 +557,22 @@ const SentSMSHistory: React.FC = () => {
                                                         : "#FAF4F6",
                                             }}
                                         >
+
+                                            {/* NUMBER */}
+
                                             <td style={cellStyle}>
                                                 {index + 1}
                                             </td>
+
+                                            {/* MOBILE NUMBER */}
 
                                             <td style={cellStyle}>
                                                 <strong>
                                                     {record.recipient_mobile}
                                                 </strong>
                                             </td>
+
+                                            {/* NOTIFICATION CATEGORY */}
 
                                             <td style={cellStyle}>
                                                 <strong>
@@ -477,13 +591,19 @@ const SentSMSHistory: React.FC = () => {
                                                 </span>
                                             </td>
 
+                                            {/* DATE */}
+
                                             <td style={cellStyle}>
                                                 {formatDate(record.sent_at)}
                                             </td>
 
+                                            {/* TIME */}
+
                                             <td style={cellStyle}>
                                                 {formatTime(record.sent_at)}
                                             </td>
+
+                                            {/* STATUS */}
 
                                             <td style={cellStyle}>
                                                 <span
@@ -498,11 +618,15 @@ const SentSMSHistory: React.FC = () => {
                                                     {record.delivery_status}
                                                 </span>
                                             </td>
+
                                         </tr>
                                     );
                                 })}
+
                             </tbody>
                         </table>
+
+                        {/* NO RECORDS FOUND */}
 
                         {filteredRecords.length === 0 && (
                             <p
@@ -513,34 +637,17 @@ const SentSMSHistory: React.FC = () => {
                                 }}
                             >
                                 No sent SMS records found.
-                                <br />
-                                
                             </p>
                         )}
+
                     </div>
                 )}
 
-                <div
-                    style={{
-                        marginTop: "18px",
-                        textAlign: "right",
-                    }}
-                >
-                    <button
-                        type="button"
-                        onClick={fetchHistory}
-                        disabled={loading}
-                        style={{
-                            ...buttonStyle,
-                            opacity: loading ? 0.6 : 1,
-                        }}
-                    >
-                        Refresh History
-                    </button>
-                </div>
             </div>
 
+            {/* ====================================== */}
             {/* OFFICE FOOTER */}
+            {/* ====================================== */}
 
             <footer
                 style={{
@@ -554,6 +661,9 @@ const SentSMSHistory: React.FC = () => {
                     boxSizing: "border-box",
                 }}
             >
+
+                {/* FOOTER LOGOS */}
+
                 <div
                     style={{
                         display: "flex",
@@ -563,6 +673,7 @@ const SentSMSHistory: React.FC = () => {
                         marginBottom: "10px",
                     }}
                 >
+
                     <img
                         src="/images/government-logo.png"
                         alt="Government Logo"
@@ -590,7 +701,10 @@ const SentSMSHistory: React.FC = () => {
                             boxSizing: "border-box",
                         }}
                     />
+
                 </div>
+
+                {/* OFFICE NAME */}
 
                 <div
                     style={{
@@ -601,6 +715,8 @@ const SentSMSHistory: React.FC = () => {
                 >
                     Divisional Secretariat - Manmunai West
                 </div>
+
+                {/* DEVELOPED BY */}
 
                 <div
                     style={{
@@ -619,6 +735,8 @@ const SentSMSHistory: React.FC = () => {
                     </span>
                 </div>
 
+                {/* COPYRIGHT */}
+
                 <div
                     style={{
                         fontSize: "11px",
@@ -627,21 +745,16 @@ const SentSMSHistory: React.FC = () => {
                 >
                     © Divisional Secretariat Manmunai West
                 </div>
+
             </footer>
 
-            <style>
-                {`
-                    @media screen and (max-width: 700px) {
-                        .sms-history-header-inner {
-                            flex-wrap: wrap;
-                            justify-content: center;
-                        }
-                    }
-                `}
-            </style>
         </div>
     );
 };
+
+// ======================================
+// TABLE CELL STYLE
+// ======================================
 
 const cellStyle: React.CSSProperties = {
     padding: "12px 10px",

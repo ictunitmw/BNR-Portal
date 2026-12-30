@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
 // =========================================================
@@ -182,6 +182,7 @@ function createEmptyPartnershipForm(): PartnershipFormData {
 
 export default function RegistrationForm() {
   const { id: editId } = useParams<{ id: string }>();
+  const navigate = useNavigate();
 
   const [activeForm, setActiveForm] = useState<
     "individual" | "partnership"
@@ -674,6 +675,26 @@ async function submitRegistration() {
 
   }
 }
+// =========================================================
+// NAVIGATION TAB STYLE
+// =========================================================
+
+const navigationTabStyle: React.CSSProperties = {
+  flex: "1 1 0",
+  width: "33.3333%",
+  minWidth: 0,
+  margin: 0,
+  padding: "15px 8px",
+  border: "none",
+  borderRadius: 0,
+  fontSize: "14px",
+  fontWeight: 900,
+  textAlign: "center",
+  cursor: "pointer",
+  transition: "all 0.2s ease",
+  boxSizing: "border-box",
+  whiteSpace: "nowrap",
+};
 
   // =========================================================
   // LOADING SCREEN
@@ -845,86 +866,103 @@ async function submitRegistration() {
           boxSizing: "border-box",
         }}
       >
-        {/* NAVIGATION TABS */}
+        
 
-        <div
-          className="bnr-tabs"
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "stretch",
-            gap: "12px",
-            marginBottom: "18px",
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => changeActiveForm("individual")}
-            style={{
-              backgroundColor:
-                activeForm === "individual" ? "#713247" : "#FFFFFF",
-              color: activeForm === "individual" ? "#FFFFFF" : "#713247",
-              border:
-                activeForm === "individual"
-                  ? "1px solid #713247"
-                  : "1px solid #D8D8D8",
-              borderRadius: "8px",
-              minWidth: "260px",
-              padding: "11px 22px",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              textAlign: "center",
-              gap: "3px",
-              boxShadow: "0 2px 6px rgba(0, 0, 0, 0.12)",
-              cursor: "pointer",
-              transition: "all 0.2s ease",
-              textDecoration: "none",
-            }}
-          >
-            <span style={{ fontWeight: 700, fontSize: "15px" }}>
-              Individual BNR
-            </span>
-            <span style={{ fontWeight: 600, fontSize: "13px" }}>
-              தனியார் வியாபாரப் பெயர் பதிவு
-            </span>
-          </button>
+        
+{/* NAVIGATION TABS */}
 
-          <button
-            type="button"
-            onClick={() => changeActiveForm("partnership")}
-            style={{
-              backgroundColor:
-                activeForm === "partnership" ? "#713247" : "#FFFFFF",
-              color: activeForm === "partnership" ? "#FFFFFF" : "#713247",
-              border:
-                activeForm === "partnership"
-                  ? "1px solid #713247"
-                  : "1px solid #D8D8D8",
-              borderRadius: "8px",
-              minWidth: "260px",
-              padding: "11px 22px",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              textAlign: "center",
-              gap: "3px",
-              boxShadow: "0 2px 6px rgba(0, 0, 0, 0.08)",
-              cursor: "pointer",
-              transition: "all 0.2s ease",
-              textDecoration: "none",
-            }}
-          >
-            <span style={{ fontWeight: 700, fontSize: "15px" }}>
-              Partnership BNR
-            </span>
-            <span style={{ fontWeight: 600, fontSize: "13px" }}>
-              கூட்டு வியாபார பெயர் பதிவு
-            </span>
-          </button>
-        </div>
+{/* NAVIGATION TABS */}
+
+<div
+  className="bnr-tabs"
+  style={{
+    display: "flex",
+    width: "100vw",
+    marginLeft: "calc(50% - 50vw)",
+    marginRight: "calc(50% - 50vw)",
+    marginTop: "-20px",
+    marginBottom: "40px",
+    padding: 0,
+    gap: 0,
+    boxSizing: "border-box",
+    flexWrap: "nowrap",
+  }}
+>
+  {/* BACK TO DASHBOARD TAB */}
+
+  <button
+    type="button"
+    onClick={() => navigate("/dashboard")}
+    style={{
+      ...navigationTabStyle,
+      backgroundColor: "#cca0a0",
+      color: "#713247",
+    }}
+    onMouseEnter={(e) => {
+      e.currentTarget.style.backgroundColor = "#b98591";
+    }}
+    onMouseLeave={(e) => {
+      e.currentTarget.style.backgroundColor = "#cca0a0";
+    }}
+  >
+    ← Back to Dashboard
+  </button>
+
+  {/* INDIVIDUAL BNR TAB */}
+
+  <button
+    type="button"
+    onClick={() => changeActiveForm("individual")}
+    style={{
+      ...navigationTabStyle,
+      backgroundColor:
+        activeForm === "individual" ? "#713247" : "#C9A227",
+      color:
+        activeForm === "individual" ? "#FFFFFF" : "#542337",
+    }}
+    onMouseEnter={(e) => {
+      if (activeForm !== "individual") {
+        e.currentTarget.style.backgroundColor = "#ad871b";
+      }
+    }}
+    onMouseLeave={(e) => {
+      if (activeForm !== "individual") {
+        e.currentTarget.style.backgroundColor = "#C9A227";
+      }
+    }}
+  >
+    Individual BNR
+  </button>
+
+  {/* PARTNERSHIP BNR TAB */}
+
+  <button
+    type="button"
+    onClick={() => changeActiveForm("partnership")}
+    style={{
+      ...navigationTabStyle,
+      backgroundColor:
+        activeForm === "partnership" ? "#713247" : "#C9A227",
+      color:
+        activeForm === "partnership" ? "#FFFFFF" : "#542337",
+    }}
+    onMouseEnter={(e) => {
+      if (activeForm !== "partnership") {
+        e.currentTarget.style.backgroundColor = "#ad871b";
+      }
+    }}
+    onMouseLeave={(e) => {
+      if (activeForm !== "partnership") {
+        e.currentTarget.style.backgroundColor = "#C9A227";
+      }
+    }}
+  >
+    Partnership BNR
+  </button>
+</div>
+
+
+
 
         {/* FORM CARD */}
 
@@ -2033,8 +2071,8 @@ async function submitRegistration() {
         }
 
         .bnr-tabs button:hover {
-          transform: translateY(-1px);
-        }
+  transform: none;
+}
 
         .bnr-tabs button:focus {
           outline: none;
@@ -2328,13 +2366,7 @@ async function submitRegistration() {
             grid-template-columns: 1fr !important;
           }
 
-          .bnr-tabs {
-            flex-direction: column;
-          }
-
-          .bnr-tabs button {
-            width: 100%;
-          }
+          
 
           .partner-header {
             padding: 10px 20px;
@@ -2342,6 +2374,26 @@ async function submitRegistration() {
         }
 
         @media (max-width: 600px) {
+  .bnr-tabs {
+    width: 100vw !important;
+    margin-left: calc(50% - 50vw) !important;
+    margin-right: calc(50% - 50vw) !important;
+    margin-top: -12px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 0 !important;
+  }
+
+  .bnr-tabs button {
+    flex: 1 1 0 !important;
+    width: 33.3333% !important;
+    min-width: 0 !important;
+    padding: 13px 3px !important;
+    font-size: 11px !important;
+    white-space: normal !important;
+    box-sizing: border-box !important;
+  }
           .bnr-container {
             padding: 12px 10px 25px !important;
           }

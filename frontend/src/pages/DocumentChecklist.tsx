@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -56,10 +57,7 @@ const REQUIRED_DOCUMENTS: RequiredDocument[] = [
     },
 ];
 
-// Convert Sri Lankan mobile numbers to international format
-const normalizeMobileNumber = (
-    value: string
-): string | null => {
+const normalizeMobileNumber = (value: string): string | null => {
     const digits = value.replace(/\D/g, "");
 
     if (/^07\d{8}$/.test(digits)) {
@@ -83,20 +81,16 @@ const DocumentChecklist: React.FC = () => {
         useState<string[]>([]);
 
     const [mobileNumber, setMobileNumber] = useState("");
-
     const [customMessage, setCustomMessage] = useState("");
-
     const [smsMessage, setSmsMessage] = useState("");
-
     const [error, setError] = useState("");
-
     const [success, setSuccess] = useState("");
-
     const [loading, setLoading] = useState(false);
-
     const [copied, setCopied] = useState(false);
 
-    // Change to true only after configuring the Mobitel SMS gateway.
+    const [activeTab, setActiveTab] = useState("back");
+
+    // Change to true only after configuring Mobitel SMS gateway.
     const MOBITEL_SMS_ENABLED = false;
 
     // --------------------------------------------------
@@ -105,21 +99,25 @@ const DocumentChecklist: React.FC = () => {
 
     const pageStyle: React.CSSProperties = {
         minHeight: "100vh",
-    background: "#e9d2db",
-    padding: "0",
-    margin: "0",
-    width: "100%",
-    fontFamily: "Arial, sans-serif",
-    boxSizing: "border-box",
+        background: "#e9d2db",
+        padding: "0",
+        margin: "0",
+        width: "100%",
+        fontFamily: "Arial, sans-serif",
+        boxSizing: "border-box",
+        display: "flex",
+        flexDirection: "column",
     };
 
     const containerStyle: React.CSSProperties = {
+        width: "100%",
         maxWidth: "1000px",
-        margin: "0 auto",
+        margin: "25px auto",
         backgroundColor: "#FFFFFF",
         borderRadius: "12px",
         padding: "25px",
         boxShadow: "0 3px 12px rgba(0,0,0,0.08)",
+        boxSizing: "border-box",
     };
 
     const headingStyle: React.CSSProperties = {
@@ -127,6 +125,7 @@ const DocumentChecklist: React.FC = () => {
         fontSize: "23px",
         fontWeight: "bold",
         marginBottom: "8px",
+        textAlign: "center",
     };
 
     const sectionStyle: React.CSSProperties = {
@@ -176,7 +175,6 @@ const DocumentChecklist: React.FC = () => {
         fontWeight: "bold",
     };
 
-    // Smaller radio button style
     const radioStyle: React.CSSProperties = {
         width: "14px",
         height: "14px",
@@ -184,6 +182,31 @@ const DocumentChecklist: React.FC = () => {
         flexShrink: 0,
         accentColor: "#713247",
         cursor: "pointer",
+    };
+
+    // --------------------------------------------------
+    // NAVIGATION TABS
+    // --------------------------------------------------
+
+    const navigationTabs = [
+        {
+            id: "back",
+            label: "← Back to Dashboard",
+        },
+        {
+            id: "sent-messages",
+            label: "View Sent Messages",
+        },
+    ];
+
+    const handleTabClick = (tabId: string) => {
+        setActiveTab(tabId);
+
+        if (tabId === "sent-messages") {
+            navigate("/sent-sms-history");
+        } else if (tabId === "back") {
+            navigate(-1);
+        }
     };
 
     // --------------------------------------------------
@@ -214,7 +237,6 @@ const DocumentChecklist: React.FC = () => {
 
     const handleClearAll = () => {
         setMissingDocumentIds([]);
-
         setError("");
         setSuccess("");
         setCopied(false);
@@ -315,9 +337,7 @@ const DocumentChecklist: React.FC = () => {
     // CHANGE MESSAGE TYPE
     // --------------------------------------------------
 
-    const handleMessageTypeChange = (
-        type: MessageType
-    ) => {
+    const handleMessageTypeChange = (type: MessageType) => {
         setMessageType(type);
         setError("");
         setSuccess("");
@@ -343,9 +363,7 @@ const DocumentChecklist: React.FC = () => {
         }
 
         if (!smsMessage.trim()) {
-            setError(
-                "Please prepare a message before copying."
-            );
+            setError("Please prepare a message before copying.");
             return;
         }
 
@@ -363,9 +381,7 @@ const DocumentChecklist: React.FC = () => {
             messageType === "custom" &&
             !customMessage.trim()
         ) {
-            setError(
-                "Please enter your custom message."
-            );
+            setError("Please enter your custom message.");
             return;
         }
 
@@ -402,9 +418,7 @@ const DocumentChecklist: React.FC = () => {
         }
 
         if (!smsMessage.trim()) {
-            setError(
-                "Please prepare a message before sending."
-            );
+            setError("Please prepare a message before sending.");
             return;
         }
 
@@ -412,9 +426,7 @@ const DocumentChecklist: React.FC = () => {
             messageType === "missing_documents" &&
             missingDocumentIds.length === 0
         ) {
-            setError(
-                "Please select the missing documents."
-            );
+            setError("Please select the missing documents.");
             return;
         }
 
@@ -422,16 +434,12 @@ const DocumentChecklist: React.FC = () => {
             messageType === "custom" &&
             !customMessage.trim()
         ) {
-            setError(
-                "Please enter your custom message."
-            );
+            setError("Please enter your custom message.");
             return;
         }
 
         if (!MOBITEL_SMS_ENABLED) {
-            setError(
-                "SMS gateway is not configured yet."
-            );
+            setError("SMS gateway is not configured yet.");
             return;
         }
 
@@ -464,39 +472,39 @@ const DocumentChecklist: React.FC = () => {
                     "SMS sending was not confirmed."
                 );
             }
-            // Save SMS history only after gateway confirmation
-const {
-    data: { user },
-} = await supabase.auth.getUser();
 
-const { error: historyError } = await supabase
-    .from("sms_notifications")
-    .insert([
-        {
-            recipient_mobile: normalizedMobile,
-            notification_type: messageType,
-            message_content: smsMessage,
-            delivery_status: "sent",
-            gateway_message_id:
-                data?.message_id ||
-                data?.messageId ||
-                null,
-            sent_by: user?.id ?? null,
-        },
-    ]);
+            const {
+                data: { user },
+            } = await supabase.auth.getUser();
 
-if (historyError) {
-    console.error(
-        "SMS history saving error:",
-        historyError
-    );
+            const { error: historyError } = await supabase
+                .from("sms_notifications")
+                .insert([
+                    {
+                        recipient_mobile: normalizedMobile,
+                        notification_type: messageType,
+                        message_content: smsMessage,
+                        delivery_status: "sent",
+                        gateway_message_id:
+                            data?.message_id ||
+                            data?.messageId ||
+                            null,
+                        sent_by: user?.id ?? null,
+                    },
+                ]);
 
-    setSuccess(
-        "SMS was sent successfully, but the history record could not be saved."
-    );
+            if (historyError) {
+                console.error(
+                    "SMS history saving error:",
+                    historyError
+                );
 
-    return;
-}
+                setSuccess(
+                    "SMS was sent successfully, but the history record could not be saved."
+                );
+
+                return;
+            }
 
             setSuccess(
                 "SMS successfully sent to the applicant."
@@ -523,20 +531,18 @@ if (historyError) {
     return (
         <div style={pageStyle}>
 
-            {/* ====================================================
-                TOP HEADER - SAME AS REGISTRATION REVIEW
-                ==================================================== */}
+            {/* HEADER */}
 
             <header
                 className="bnr-header"
                 style={{
-    background:
-        "linear-gradient(135deg, #542337 0%, #713247 55%, #3F1B29 100%)",
-    borderBottom: "3px solid #C9A227",
-    padding: "18px 25px",
-    width: "100%",
-    boxSizing: "border-box",
-}}
+                    background:
+                        "linear-gradient(135deg, #542337 0%, #713247 55%, #3F1B29 100%)",
+                    borderBottom: "3px solid #C9A227",
+                    padding: "18px 25px",
+                    width: "100%",
+                    boxSizing: "border-box",
+                }}
             >
                 <div
                     className="bnr-header-inner"
@@ -548,7 +554,6 @@ if (historyError) {
                         gap: "22px",
                     }}
                 >
-                    {/* GOVERNMENT LOGO */}
                     <div
                         className="bnr-government-logo"
                         style={{
@@ -578,7 +583,6 @@ if (historyError) {
                         />
                     </div>
 
-                    {/* MANMUNAI WEST OFFICE LOGO */}
                     <div
                         className="bnr-office-logo"
                         style={{
@@ -612,7 +616,6 @@ if (historyError) {
                         />
                     </div>
 
-                    {/* HEADER TEXT */}
                     <div
                         className="bnr-header-text"
                         style={{ flex: 1 }}
@@ -662,277 +665,290 @@ if (historyError) {
                     </div>
                 </div>
             </header>
-            
+
+            {/* NAVIGATION TABS */}
+
             <div
-    style={{
-        display: "flex",
-        justifyContent: "flex-end",
-        padding: "15px 25px 0",
-    }}
->
-    <button
-        type="button"
-        onClick={() => navigate("/sent-sms-history")}
-        style={{
-            backgroundColor: "#713247",
-            color: "#FFFFFF",
-            border: "none",
-            padding: "11px 18px",
-            borderRadius: "6px",
-            cursor: "pointer",
-            fontSize: "14px",
-            fontWeight: "bold",
-        }}
-    >
-        View Sent Messages
-    </button>
-    
-</div>
-
-            <div style={containerStyle}>
-
-                <h2 style={headingStyle}>
-                    <center>Document Checklist & SMS Notification</center>
-                </h2>
-
-                <p
-                    style={{
-                        color: "#666",
-                        fontSize: "14px",
-                        marginTop: "5px",
-                    }}
-                >
-                    <center>Select the required SMS notification type</center>
-                </p>
-                <p
-                    style={{
-                        color: "#666",
-                        fontSize: "12px",
-                        marginTop: "5px",
-                    }}
-                >
-                    <center>தேவையான குறுஞ்செய்தி அறிவித்தல் வகையைத் தெரிவுசெய்க</center>
-                </p>
-
-                {/* MOBILE NUMBER */}
-
-                <div style={sectionStyle}>
-                    <h3 style={sectionTitleStyle}>
-                        Applicant Mobile Number
-                    </h3>
-
-                    <input
-                        type="tel"
-                        value={mobileNumber}
-                        onChange={(e) => {
-                            setMobileNumber(e.target.value);
-                            setError("");
-                            setSuccess("");
-                        }}
-                        placeholder=" 0771234567 or +94771234567"
-                        style={inputStyle}
-                    />
-
-                    
-                </div>
-
-                {/* SELECT SMS TYPE */}
-
-                <div style={sectionStyle}>
-                    <h3 style={sectionTitleStyle}>
-                        Select SMS Notification Type
-                    </h3>
-
-                    <div
+                style={{
+                    position: "sticky",
+                    top: 0,
+                    zIndex: 1000,
+                    display: "flex",
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    width: "100%",
+                    backgroundColor: "#C9A227",
+                    overflowX: "auto",
+                    boxSizing: "border-box",
+                }}
+            >
+                {navigationTabs.map((tab) => (
+                    <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => handleTabClick(tab.id)}
                         style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: "15px",
+                            flex: "1 0 auto",
+                            minWidth: "max-content",
+                            backgroundColor:
+                                activeTab === tab.id
+                                    ? "#cca0a0"
+                                    : "#C9A227",
+                            color:
+                                activeTab === tab.id
+                                    ? "#713247"
+                                    : "#542337",
+                            border: "none",
+                            borderRadius: "5px",
+                            padding: "15px 18px",
+                            fontSize: "14px",
+                            fontWeight: 900,
+                            cursor: "pointer",
+                            fontFamily: "Arial, Helvetica, sans-serif",
+                            whiteSpace: "nowrap",
+                            transition: "all 0.2s ease",
+                            outline: "none",
+                        }}
+                        onMouseEnter={(e) => {
+                            if (activeTab !== tab.id) {
+                                e.currentTarget.style.backgroundColor =
+                                    "#713247";
+                                e.currentTarget.style.color = "#FFFFFF";
+                            }
+                        }}
+                        onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor =
+                                activeTab === tab.id
+                                    ? "#cca0a0"
+                                    : "#C9A227";
+
+                            e.currentTarget.style.color =
+                                activeTab === tab.id
+                                    ? "#713247"
+                                    : "#542337";
                         }}
                     >
-                        {/* OPTION 1 */}
+                        {tab.label}
+                    </button>
+                ))}
+            </div>
 
-                        <label
-                            style={{
-                                display: "flex",
-                                alignItems: "flex-start",
-                                gap: "10px",
-                                cursor: "pointer",
-                                color: "#333",
-                                fontSize: "14px",
-                            }}
-                        >
-                            <input
-                                type="radio"
-                                name="messageType"
-                                checked={
-                                    messageType === "missing_documents"
-                                }
-                                onChange={() =>
-                                    handleMessageTypeChange(
-                                        "missing_documents"
-                                    )
-                                }
-                                style={radioStyle}
-                            />
+            {/* MAIN CONTENT */}
 
-                            <span>
-                                <strong>
-                                    Missing Documents Notification
-                                </strong>
+            <main style={{ flex: 1 }}>
+                <div style={containerStyle}>
 
-                                <br />
+                    <h2 style={headingStyle}>
+                        Document Checklist & SMS Notification
+                    </h2>
 
-                                <span
-                                    style={{
-                                        color: "#777",
-                                        fontSize: "13px",
-                                    }}
-                                >
-                                    ஆவணங்கள் குறைபாடு தொடர்பான அறிவித்தல்
-                                </span>
-                            </span>
-                        </label>
+                    <p
+                        style={{
+                            color: "#666",
+                            fontSize: "14px",
+                            marginTop: "5px",
+                            textAlign: "center",
+                        }}
+                    >
+                        Select the required SMS notification type
+                    </p>
 
-                        {/* OPTION 2 */}
+                    <p
+                        style={{
+                            color: "#666",
+                            fontSize: "12px",
+                            marginTop: "5px",
+                            textAlign: "center",
+                        }}
+                    >
+                        தேவையான குறுஞ்செய்தி அறிவித்தல் வகையைத் தெரிவுசெய்க
+                    </p>
 
-                        <label
-                            style={{
-                                display: "flex",
-                                alignItems: "flex-start",
-                                gap: "10px",
-                                cursor: "pointer",
-                                color: "#333",
-                                fontSize: "14px",
-                            }}
-                        >
-                            <input
-                                type="radio"
-                                name="messageType"
-                                checked={
-                                    messageType === "certificate_ready"
-                                }
-                                onChange={() =>
-                                    handleMessageTypeChange(
-                                        "certificate_ready"
-                                    )
-                                }
-                                style={radioStyle}
-                            />
+                    {/* MOBILE NUMBER */}
 
-                            <span>
-                                <strong>
-                                    Business Registration Certificate Ready
-                                </strong>
-
-                                <br />
-
-                                <span
-                                    style={{
-                                        color: "#777",
-                                        fontSize: "13px",
-                                    }}
-                                >
-                                    வியாபாரப் பெயர் பதிவுச் சான்றிதழ்
-                                    தயாராக உள்ளது
-                                </span>
-                            </span>
-                        </label>
-
-                        {/* OPTION 3 */}
-
-                        <label
-                            style={{
-                                display: "flex",
-                                alignItems: "flex-start",
-                                gap: "10px",
-                                cursor: "pointer",
-                                color: "#333",
-                                fontSize: "14px",
-                            }}
-                        >
-                            <input
-                                type="radio"
-                                name="messageType"
-                                checked={messageType === "custom"}
-                                onChange={() =>
-                                    handleMessageTypeChange("custom")
-                                }
-                                style={radioStyle}
-                            />
-
-                            <span>
-                                <strong>
-                                    Custom SMS Message
-                                </strong>
-
-                                <br />
-
-                                <span
-                                    style={{
-                                        color: "#777",
-                                        fontSize: "13px",
-                                    }}
-                                >
-                                    தனிப்பயன் குறுஞ்செய்தி
-                                </span>
-                            </span>
-                        </label>
-                    </div>
-                </div>
-
-                {/* MISSING DOCUMENT CHECKLIST */}
-
-                {messageType === "missing_documents" && (
                     <div style={sectionStyle}>
                         <h3 style={sectionTitleStyle}>
-                            Select Missing Documents
+                            Applicant Mobile Number
                         </h3>
 
-                        <p
-                            style={{
-                                fontSize: "13px",
-                                color: "#666",
-                                marginTop: "-5px",
+                        <input
+                            type="tel"
+                            value={mobileNumber}
+                            onChange={(e) => {
+                                setMobileNumber(e.target.value);
+                                setError("");
+                                setSuccess("");
                             }}
-                        >
-                            விண்ணப்பதாரர் சமர்ப்பிக்காத ஆவணங்களை தெரிவுசெய்க
-                        </p>
+                            placeholder="0771234567 or +94771234567"
+                            style={inputStyle}
+                        />
+                    </div>
 
-                        <div
-                            style={{
-                                display: "flex",
-                                gap: "10px",
-                                flexWrap: "wrap",
-                                marginBottom: "15px",
-                            }}
-                        >
-                            <button
-                                type="button"
-                                onClick={handleSelectAll}
-                                style={secondaryButtonStyle}
-                            >
-                                Select All
-                            </button>
+                    {/* SELECT SMS TYPE */}
 
-                            <button
-                                type="button"
-                                onClick={handleClearAll}
-                                style={secondaryButtonStyle}
-                            >
-                                Clear All
-                            </button>
-                        </div>
+                    <div style={sectionStyle}>
+                        <h3 style={sectionTitleStyle}>
+                            Select SMS Notification Type
+                        </h3>
 
                         <div
                             style={{
                                 display: "flex",
                                 flexDirection: "column",
-                                gap: "13px",
+                                gap: "15px",
                             }}
                         >
-                            {REQUIRED_DOCUMENTS.map(
-                                (document, index) => (
+                            <label
+                                style={{
+                                    display: "flex",
+                                    alignItems: "flex-start",
+                                    gap: "10px",
+                                    cursor: "pointer",
+                                    color: "#333",
+                                    fontSize: "14px",
+                                }}
+                            >
+                                <input
+                                    type="radio"
+                                    name="messageType"
+                                    checked={messageType === "missing_documents"}
+                                    onChange={() =>
+                                        handleMessageTypeChange("missing_documents")
+                                    }
+                                    style={radioStyle}
+                                />
+
+                                <span>
+                                    <strong>
+                                        Missing Documents Notification
+                                    </strong>
+
+                                    <br />
+
+                                    <span style={{ color: "#777", fontSize: "13px" }}>
+                                        ஆவணங்கள் குறைபாடு தொடர்பான அறிவித்தல்
+                                    </span>
+                                </span>
+                            </label>
+
+                            <label
+                                style={{
+                                    display: "flex",
+                                    alignItems: "flex-start",
+                                    gap: "10px",
+                                    cursor: "pointer",
+                                    color: "#333",
+                                    fontSize: "14px",
+                                }}
+                            >
+                                <input
+                                    type="radio"
+                                    name="messageType"
+                                    checked={messageType === "certificate_ready"}
+                                    onChange={() =>
+                                        handleMessageTypeChange("certificate_ready")
+                                    }
+                                    style={radioStyle}
+                                />
+
+                                <span>
+                                    <strong>
+                                        Business Registration Certificate Ready
+                                    </strong>
+
+                                    <br />
+
+                                    <span style={{ color: "#777", fontSize: "13px" }}>
+                                        வியாபாரப் பெயர் பதிவுச் சான்றிதழ் தயாராக உள்ளது
+                                    </span>
+                                </span>
+                            </label>
+
+                            <label
+                                style={{
+                                    display: "flex",
+                                    alignItems: "flex-start",
+                                    gap: "10px",
+                                    cursor: "pointer",
+                                    color: "#333",
+                                    fontSize: "14px",
+                                }}
+                            >
+                                <input
+                                    type="radio"
+                                    name="messageType"
+                                    checked={messageType === "custom"}
+                                    onChange={() =>
+                                        handleMessageTypeChange("custom")
+                                    }
+                                    style={radioStyle}
+                                />
+
+                                <span>
+                                    <strong>Custom SMS Message</strong>
+
+                                    <br />
+
+                                    <span style={{ color: "#777", fontSize: "13px" }}>
+                                        தனிப்பயன் குறுஞ்செய்தி
+                                    </span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    {/* MISSING DOCUMENT CHECKLIST */}
+
+                    {messageType === "missing_documents" && (
+                        <div style={sectionStyle}>
+                            <h3 style={sectionTitleStyle}>
+                                Select Missing Documents
+                            </h3>
+
+                            <p
+                                style={{
+                                    fontSize: "13px",
+                                    color: "#666",
+                                    marginTop: "-5px",
+                                }}
+                            >
+                                விண்ணப்பதாரர் சமர்ப்பிக்காத ஆவணங்களை தெரிவுசெய்க
+                            </p>
+
+                            <div
+                                style={{
+                                    display: "flex",
+                                    gap: "10px",
+                                    flexWrap: "wrap",
+                                    marginBottom: "15px",
+                                }}
+                            >
+                                <button
+                                    type="button"
+                                    onClick={handleSelectAll}
+                                    style={secondaryButtonStyle}
+                                >
+                                    Select All
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={handleClearAll}
+                                    style={secondaryButtonStyle}
+                                >
+                                    Clear All
+                                </button>
+                            </div>
+
+                            <div
+                                style={{
+                                    display: "flex",
+                                    flexDirection: "column",
+                                    gap: "13px",
+                                }}
+                            >
+                                {REQUIRED_DOCUMENTS.map((document, index) => (
                                     <label
                                         key={document.id}
                                         style={{
@@ -943,9 +959,7 @@ if (historyError) {
                                             border: "1px solid #E5D4DB",
                                             borderRadius: "7px",
                                             backgroundColor:
-                                                missingDocumentIds.includes(
-                                                    document.id
-                                                )
+                                                missingDocumentIds.includes(document.id)
                                                     ? "#F9F0F3"
                                                     : "#FFFFFF",
                                             cursor: "pointer",
@@ -953,13 +967,9 @@ if (historyError) {
                                     >
                                         <input
                                             type="checkbox"
-                                            checked={missingDocumentIds.includes(
-                                                document.id
-                                            )}
+                                            checked={missingDocumentIds.includes(document.id)}
                                             onChange={() =>
-                                                handleDocumentChange(
-                                                    document.id
-                                                )
+                                                handleDocumentChange(document.id)
                                             }
                                             style={{
                                                 width: "19px",
@@ -979,8 +989,7 @@ if (historyError) {
                                             }}
                                         >
                                             <strong>
-                                                {index + 1}.{" "}
-                                                {document.tamil}
+                                                {index + 1}. {document.tamil}
                                             </strong>
 
                                             <br />
@@ -995,157 +1004,140 @@ if (historyError) {
                                             </span>
                                         </span>
                                     </label>
-                                )
-                            )}
+                                ))}
+                            </div>
+
+                            <p
+                                style={{
+                                    color: "#713247",
+                                    fontSize: "13px",
+                                    fontWeight: "bold",
+                                    marginBottom: 0,
+                                }}
+                            >
+                                Selected documents: {missingDocumentIds.length}
+                            </p>
                         </div>
+                    )}
+
+                    {/* CUSTOM MESSAGE */}
+
+                    {messageType === "custom" && (
+                        <div style={sectionStyle}>
+                            <h3 style={sectionTitleStyle}>
+                                Enter Custom SMS Message
+                            </h3>
+
+                            <textarea
+                                value={customMessage}
+                                onChange={(e) => {
+                                    setCustomMessage(e.target.value);
+                                    setError("");
+                                }}
+                                placeholder="Enter your message..."
+                                rows={7}
+                                style={{
+                                    ...inputStyle,
+                                    resize: "vertical",
+                                    lineHeight: "1.6",
+                                }}
+                            />
+                        </div>
+                    )}
+
+                    {/* SMS PREVIEW */}
+
+                    <div style={sectionStyle}>
+                        <h3 style={sectionTitleStyle}>
+                            SMS Message Preview
+                        </h3>
 
                         <p
                             style={{
-                                color: "#713247",
+                                color: "#666",
                                 fontSize: "13px",
-                                fontWeight: "bold",
-                                marginBottom: 0,
+                                marginTop: "-5px",
                             }}
                         >
-                            Selected documents:{" "}
-                            {missingDocumentIds.length}
+                            You can edit the message before copying or sending.
                         </p>
-                    </div>
-                )}
-
-                {/* CUSTOM MESSAGE */}
-
-                {messageType === "custom" && (
-                    <div style={sectionStyle}>
-                        <h3 style={sectionTitleStyle}>
-                            Enter Custom SMS Message
-                        </h3>
 
                         <textarea
-                            value={customMessage}
+                            value={smsMessage}
                             onChange={(e) => {
-                                setCustomMessage(e.target.value);
+                                setSmsMessage(e.target.value);
+                                setCopied(false);
                                 setError("");
+                                setSuccess("");
                             }}
-                            placeholder="Enter your message..."
-                            rows={7}
+                            rows={16}
+                            placeholder="Your SMS message will appear here..."
                             style={{
                                 ...inputStyle,
                                 resize: "vertical",
                                 lineHeight: "1.6",
+                                fontSize: "14px",
+                                backgroundColor: "#FAF7F8",
                             }}
                         />
+
+                        <p
+                            style={{
+                                textAlign: "right",
+                                color: "#777",
+                                fontSize: "12px",
+                                marginBottom: 0,
+                            }}
+                        >
+                            Characters: {smsMessage.length}
+                        </p>
                     </div>
-                )}
 
-                {/* SMS PREVIEW */}
+                    {/* ERROR */}
 
-                <div style={sectionStyle}>
-                    <h3 style={sectionTitleStyle}>
-                        SMS Message Preview
-                    </h3>
+                    {error && (
+                        <div
+                            style={{
+                                marginTop: "18px",
+                                padding: "12px",
+                                backgroundColor: "#FDECEC",
+                                color: "#B42318",
+                                border: "1px solid #F5B7B1",
+                                borderRadius: "6px",
+                                fontSize: "13px",
+                            }}
+                        >
+                            {error}
+                        </div>
+                    )}
 
-                    <p
-                        style={{
-                            color: "#666",
-                            fontSize: "13px",
-                            marginTop: "-5px",
-                        }}
-                    >
-                        You can edit the message before copying or sending.
-                    </p>
+                    {/* SUCCESS */}
 
-                    <textarea
-                        value={smsMessage}
-                        onChange={(e) => {
-                            setSmsMessage(e.target.value);
-                            setCopied(false);
-                            setError("");
-                            setSuccess("");
-                        }}
-                        rows={16}
-                        placeholder="Your SMS message will appear here..."
-                        style={{
-                            ...inputStyle,
-                            resize: "vertical",
-                            lineHeight: "1.6",
-                            fontSize: "14px",
-                            backgroundColor: "#FAF7F8",
-                        }}
-                    />
+                    {success && (
+                        <div
+                            style={{
+                                marginTop: "18px",
+                                padding: "12px",
+                                backgroundColor: "#EAF7EE",
+                                color: "#247A3D",
+                                border: "1px solid #B7DFC1",
+                                borderRadius: "6px",
+                                fontSize: "13px",
+                            }}
+                        >
+                            {success}
+                        </div>
+                    )}
 
-                    <p
-                        style={{
-                            textAlign: "right",
-                            color: "#777",
-                            fontSize: "12px",
-                            marginBottom: 0,
-                        }}
-                    >
-                        Characters: {smsMessage.length}
-                    </p>
-                </div>
-
-                {/* ERROR MESSAGE */}
-
-                {error && (
-                    <div
-                        style={{
-                            marginTop: "18px",
-                            padding: "12px",
-                            backgroundColor: "#FDECEC",
-                            color: "#B42318",
-                            border: "1px solid #F5B7B1",
-                            borderRadius: "6px",
-                            fontSize: "13px",
-                        }}
-                    >
-                        {error}
-                    </div>
-                )}
-
-                {/* SUCCESS MESSAGE */}
-
-                {success && (
-                    <div
-                        style={{
-                            marginTop: "18px",
-                            padding: "12px",
-                            backgroundColor: "#EAF7EE",
-                            color: "#247A3D",
-                            border: "1px solid #B7DFC1",
-                            borderRadius: "6px",
-                            fontSize: "13px",
-                        }}
-                    >
-                        {success}
-                    </div>
-                )}
-
-                {/* ACTION BUTTONS */}
-
-                <div
-                    style={{
-                        display: "flex",
-                        gap: "12px",
-                        flexWrap: "wrap",
-                        marginTop: "22px",
-                        justifyContent: "space-between",
-                    }}
-                >
-                    <button
-                        type="button"
-                        onClick={() => navigate(-1)}
-                        style={secondaryButtonStyle}
-                    >
-                        Back
-                    </button>
+                    {/* ACTION BUTTONS */}
 
                     <div
                         style={{
                             display: "flex",
-                            gap: "10px",
+                            gap: "12px",
                             flexWrap: "wrap",
+                            marginTop: "22px",
+                            justifyContent: "flex-end",
                         }}
                     >
                         <button
@@ -1153,9 +1145,7 @@ if (historyError) {
                             onClick={handleCopySMS}
                             style={secondaryButtonStyle}
                         >
-                            {copied
-                                ? "Copied!"
-                                : "Copy Message"}
+                            {copied ? "Copied!" : "Copy Message"}
                         </button>
 
                         <button
@@ -1165,55 +1155,47 @@ if (historyError) {
                             style={{
                                 ...primaryButtonStyle,
                                 opacity: loading ? 0.6 : 1,
-                                cursor: loading
-                                    ? "not-allowed"
-                                    : "pointer",
+                                cursor: loading ? "not-allowed" : "pointer",
                             }}
                         >
-                            {loading
-                                ? "Sending..."
-                                : "Send SMS"}
+                            {loading ? "Sending..." : "Send SMS"}
                         </button>
                     </div>
+
+                    {/* GATEWAY STATUS */}
+
+                    <div
+                        style={{
+                            marginTop: "20px",
+                            padding: "12px",
+                            backgroundColor: "#FFF8E8",
+                            border: "1px solid #E8D39B",
+                            borderRadius: "6px",
+                            color: "#765A17",
+                            fontSize: "12px",
+                            lineHeight: "1.6",
+                        }}
+                    >
+                        <strong>
+                            SMS gateway is not configured yet.
+                        </strong>
+                    </div>
+
                 </div>
+            </main>
 
-                {/* GATEWAY STATUS */}
-
-                <div
-                    style={{
-                        marginTop: "20px",
-                        padding: "12px",
-                        backgroundColor: "#FFF8E8",
-                        border: "1px solid #E8D39B",
-                        borderRadius: "6px",
-                        color: "#765A17",
-                        fontSize: "12px",
-                        lineHeight: "1.6",
-                    }}
-                >
-                    <strong>SMS gateway is not configured yet.</strong>
-
-                    
-
-                    
-                </div>
-
-            </div>
-
-            {/* ====================================================
-                FOOTER - SAME AS REGISTRATION REVIEW
-                ==================================================== */}
+            {/* FOOTER */}
 
             <footer
                 className="review-screen-footer no-print"
                 style={{
                     background: "linear-gradient(135deg, #542337, #3F1B29)",
-    borderTop: "3px solid #C9A227",
-    color: "#FFFFFF",
-    textAlign: "center",
-    padding: "22px 20px",
-    width: "100%",
-    boxSizing: "border-box",
+                    borderTop: "3px solid #C9A227",
+                    color: "#FFFFFF",
+                    textAlign: "center",
+                    padding: "22px 20px",
+                    width: "100%",
+                    boxSizing: "border-box",
                 }}
             >
                 <div
@@ -1291,48 +1273,50 @@ if (historyError) {
                 </div>
             </footer>
 
-                <style>
-                    {`
-                        @media screen and (max-width: 700px) {
-                            .bnr-header {
-                                padding: 14px 12px !important;
-                            }
+            {/* RESPONSIVE HEADER */}
 
-                            .bnr-header-inner {
-                                flex-wrap: wrap !important;
-                                justify-content: center !important;
-                                gap: 12px !important;
-                            }
-
-                            .bnr-government-logo,
-                            .bnr-office-logo {
-                                width: 62px !important;
-                                height: 62px !important;
-                            }
-
-                            .bnr-header-text {
-                                flex-basis: 100% !important;
-                                text-align: center !important;
-                            }
-
-                            .bnr-header-text div:first-child {
-                                font-size: 17px !important;
-                            }
-
-                            .bnr-header-text div:nth-child(2) {
-                                font-size: 13px !important;
-                            }
-
-                            .bnr-header-text div:nth-child(3) {
-                                font-size: 16px !important;
-                            }
-
-                            .bnr-header-text div:nth-child(4) {
-                                font-size: 11px !important;
-                            }
+            <style>
+                {`
+                    @media screen and (max-width: 700px) {
+                        .bnr-header {
+                            padding: 14px 12px !important;
                         }
-                    `}
-                </style>
+
+                        .bnr-header-inner {
+                            flex-wrap: wrap !important;
+                            justify-content: center !important;
+                            gap: 12px !important;
+                        }
+
+                        .bnr-government-logo,
+                        .bnr-office-logo {
+                            width: 62px !important;
+                            height: 62px !important;
+                        }
+
+                        .bnr-header-text {
+                            flex-basis: 100% !important;
+                            text-align: center !important;
+                        }
+
+                        .bnr-header-text div:first-child {
+                            font-size: 17px !important;
+                        }
+
+                        .bnr-header-text div:nth-child(2) {
+                            font-size: 13px !important;
+                        }
+
+                        .bnr-header-text div:nth-child(3) {
+                            font-size: 16px !important;
+                        }
+
+                        .bnr-header-text div:nth-child(4) {
+                            font-size: 11px !important;
+                        }
+                    }
+                `}
+            </style>
 
         </div>
     );
