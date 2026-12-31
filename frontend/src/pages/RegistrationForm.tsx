@@ -653,8 +653,11 @@ async function submitRegistration() {
     // STEP 6: NAVIGATE TO REVIEW PAGE
     // IMPORTANT: DO NOT CALL THE SUBMIT API ACTION HERE.
 
-    window.location.href =
-      `/registration/review/${targetId}`;
+    if (activeForm === "individual") {
+  window.location.href = `/registration/review/${targetId}`;
+} else {
+  window.location.href = `/partnership/review/${targetId}`;
+}
 
   } catch (error) {
 

@@ -22,6 +22,7 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import RegistrationForm from "./pages/RegistrationForm";
 import RegistrationReview from "./pages/RegistrationReview";
+import PartnershipReview from "./pages/PartnershipReview";
 import Registrations from "./pages/Registrations";
 import Drafts from "./pages/Drafts";
 import ReportPage from "./pages/ReportPage";
@@ -237,11 +238,29 @@ function App() {
             </ProtectedRoute>
           }
         />
+        {/* PARTNERSHIP EDIT */}
+<Route
+  path="/partnership/edit/:id"
+  element={
+    <ProtectedRoute session={session} loading={loading}>
+      <RegistrationForm />
+    </ProtectedRoute>
+  }
+/>
         <Route
   path="/submitted-certificates"
   element={
     <ProtectedRoute session={session} loading={loading}>
       <SubmittedCertificates />
+    </ProtectedRoute>
+  }
+/>
+{/* PARTNERSHIP REGISTRATION REVIEW */}
+<Route
+  path="/partnership/review/:id"
+  element={
+    <ProtectedRoute session={session} loading={loading}>
+      <PartnershipReview />
     </ProtectedRoute>
   }
 />
